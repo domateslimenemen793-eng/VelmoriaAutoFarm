@@ -51,6 +51,7 @@ class AutoTapService : AccessibilityService() {
     private var lastUltiMs = 0L
     private var lastPotMs = 0L
     private var walkAngleIndex = 0
+    private var busyUntilMs = 0L
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -83,7 +84,7 @@ class AutoTapService : AccessibilityService() {
                 cfg.potCooldownMs
             }
 
-            if (hpPct != null && hpPct <= cfg.hpThresholdPct && (now - lastPotMs >= effectiveCooldown)) {
+            if (hpPct != null && hpPct <= cfg.hpThresholdPct && (now - lastPotMs >= effectiveCooldown) && now >= busyUntilMs) {
                 tap((cfg.smallPotX / 1000f) * width, (cfg.smallPotY / 1000f) * height)
                 lastPotMs = now
                 statusNote = "Pot (%$hpPct)"
@@ -94,19 +95,19 @@ class AutoTapService : AccessibilityService() {
             }
 
             // 2. Saldırı butonu
-            if (now - lastAttackMs >= cfg.attackIntervalMs) {
+            if (now - lastAttackMs >= cfg.attackIntervalMs && now >= busyUntilMs) {
                 tap((cfg.attackX / 1000f) * width, (cfg.attackY / 1000f) * height)
                 lastAttackMs = now
             }
 
             // 3. Ulti / yetenek butonu
-            if (now - lastUltiMs >= cfg.ultiIntervalMs) {
+            if (now - lastUltiMs >= cfg.ultiIntervalMs && now >= busyUntilMs) {
                 tap((cfg.ultiX / 1000f) * width, (cfg.ultiY / 1000f) * height)
                 lastUltiMs = now
             }
 
             // 4. Kendiliğinden yürüme: sol analog joystick merkezinden dışa doğru sürükle/bırak
-            if (now - lastWalkMs >= cfg.walkIntervalMs) {
+            if (now - lastWalkMs >= cfg.walkIntervalMs && now >= busyUntilMs) {
                 val anglesDeg = listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)
                 val rad = Math.toRadians(anglesDeg[walkAngleIndex % anglesDeg.size])
                 walkAngleIndex++
@@ -151,7 +152,7 @@ class AutoTapService : AccessibilityService() {
         }
 
         // Hiçbir örnek okunamadıysa veya boş/koyu ekran/menü yüzünden %0'a takılıyorsa güvenilmez say
-        if (validSamples < (sampleCount / 2)) return null
+        if (validSamples < (sampleCount / 2) || activeSamples == 0) return null
         return ((activeSamples.toFloat() / validSamples.toFloat()) * 100f).roundToInt().coerceIn(0, 100)
     }
 
@@ -164,6 +165,7 @@ class AutoTapService : AccessibilityService() {
         lastUltiMs = 0L
         lastPotMs = 0L
         walkAngleIndex = 0
+        busyUntilMs = 0L
         statusNote = "Başladı"
         handler.post(loopRunnable)
     }
@@ -178,6 +180,7 @@ class AutoTapService : AccessibilityService() {
         val path = Path().apply { moveTo(x, y) }
         val stroke = GestureDescription.StrokeDescription(path, 0L, 65L)
         val gesture = GestureDescription.Builder().addStroke(stroke).build()
+        busyUntilMs = System.currentTimeMillis() + 95L
         dispatchGesture(gesture, null, null)
     }
 
@@ -188,6 +191,7 @@ class AutoTapService : AccessibilityService() {
         }
         val stroke = GestureDescription.StrokeDescription(path, 0L, durationMs)
         val gesture = GestureDescription.Builder().addStroke(stroke).build()
+        busyUntilMs = System.currentTimeMillis() + durationMs + 30L
         dispatchGesture(gesture, null, null)
     }
 
