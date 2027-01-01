@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="20dp">
+    android:padding="18dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,43 +12,74 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="VELMORIA AUTO FARM v1.4"
+            android:text="LAND OF VELMORIA FARM v1.8"
             android:textSize="22sp"
             android:textStyle="bold"
             android:gravity="center"
-            android:paddingBottom="8dp" />
+            android:paddingBottom="6dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Koordinatlar 0–1000 ölçeğindedir. Yatay ve dikey yönlendirme (landscape/portrait) otomatik uyarlanır."
+            android:text="Gitmesi istenilen yeri isimle seç (The Keepers, Graveyard, Murkmire vb.). Gerekirse ince ayarı aşağıdan düzenle."
             android:paddingBottom="10dp" />
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Saldırı X / Y / Aralık (ms)" />
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/swWalkEnabled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Oto Yürüme Aktif (Kapatılınca Durur)" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Gitmesi İstenilen Yer (Bölge Seçimi)"
+            android:textStyle="bold" />
+        <Spinner
+            android:id="@+id/spTargetPlace"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Joystick Merkez X / Y / Adım Aralığı (ms)" />
+        <EditText android:id="@+id/etWalkX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="145" />
+        <EditText android:id="@+id/etWalkY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="760" />
+        <EditText android:id="@+id/etWalkInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="1500" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/swEnterCaveEnabled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:checked="true"
+            android:text="Mağara / Zindan / Giriş Butonu Çıkınca Tıkla" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Giriş Butonu X / Y ve Bekleme (ms)" />
+        <EditText android:id="@+id/etEnterX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="820" />
+        <EditText android:id="@+id/etEnterY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="650" />
+        <EditText android:id="@+id/etEnterCooldown" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="2500" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Saldırı Butonu X / Y / Aralık (ms)" />
         <EditText android:id="@+id/etAttackX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="910" />
         <EditText android:id="@+id/etAttackY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="780" />
         <EditText android:id="@+id/etAttackInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="450" />
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Yürüme Joystick Merkez X / Y / Süre (ms)" />
-        <EditText android:id="@+id/etWalkX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="145" />
-        <EditText android:id="@+id/etWalkY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="760" />
-        <EditText android:id="@+id/etWalkInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="1600" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Ulti X / Y / Aralık (ms)" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Ulti (Yetenek) Butonu X / Y / Aralık (ms)" />
         <EditText android:id="@+id/etUltiX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="760" />
         <EditText android:id="@+id/etUltiY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="560" />
-        <EditText android:id="@+id/etUltiInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="3500" />
+        <EditText android:id="@+id/etUltiInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="3200" />
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="En Küçük Pot X / Y / Bekleme (ms)" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="En Küçük Pot Slotu X / Y / Bekleme (ms)" />
         <EditText android:id="@+id/etSmallPotX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="430" />
         <EditText android:id="@+id/etSmallPotY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="885" />
-        <EditText android:id="@+id/etPotCooldown" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="2200" />
+        <EditText android:id="@+id/etPotCooldown" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="1800" />
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Can Barı Sol X / Sağ X / Y ve Pot Eşiği (%)" />
         <EditText android:id="@+id/etHpStartX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="438" />
         <EditText android:id="@+id/etHpEndX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="562" />
         <EditText android:id="@+id/etHpBarY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="682" />
-        <EditText android:id="@+id/etHpThresholdPct" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="60" />
+        <EditText android:id="@+id/etHpThresholdPct" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="65" />
 
         <Button
             android:id="@+id/btnAccessibility"

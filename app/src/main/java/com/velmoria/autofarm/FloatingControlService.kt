@@ -55,7 +55,7 @@ class FloatingControlService : Service() {
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setBackgroundColor(Color.parseColor("#DD000000"))
-            setPadding(16, 10, 16, 10)
+            setPadding(14, 10, 14, 10)
         }
 
         val btnToggle = Button(this).apply {
@@ -76,10 +76,21 @@ class FloatingControlService : Service() {
             }
         }
 
+        val btnWalk = Button(this).apply {
+            text = if (AutoTapService.config.walkEnabled) "YÜRÜ: AÇIK" else "YÜRÜ: KAPALI"
+            setOnClickListener {
+                val next = !AutoTapService.config.walkEnabled
+                AutoTapService.instance?.setWalkEnabledRuntime(next) ?: run {
+                    AutoTapService.config = AutoTapService.config.copy(walkEnabled = next)
+                }
+                text = if (next) "YÜRÜ: AÇIK" else "YÜRÜ: KAPALI"
+            }
+        }
+
         val infoView = TextView(this).apply {
             text = "Hazır"
             setTextColor(Color.WHITE)
-            setPadding(12, 0, 12, 0)
+            setPadding(10, 0, 10, 0)
         }
         tvInfo = infoView
 
@@ -92,6 +103,7 @@ class FloatingControlService : Service() {
         }
 
         container.addView(btnToggle)
+        container.addView(btnWalk)
         container.addView(infoView)
         container.addView(btnClose)
 

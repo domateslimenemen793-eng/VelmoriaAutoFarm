@@ -7,7 +7,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="VELMORIA AUTO FARM"
+        android:label="LAND OF VELMORIA FARM"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
 
