@@ -18,49 +18,48 @@ enum class TargetPlace(
     val defaultIntervalMs: Long,
     val anglesDeg: List<Double>
 ) {
-    THE_KEEPERS(
-        displayName = "The Keepers",
-        defaultIntervalMs = 1500L,
-        anglesDeg = listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)
-    ),
-    GRAVEYARD(
-        displayName = "Graveyard",
-        defaultIntervalMs = 1600L,
-        anglesDeg = listOf(-90.0, -45.0, 0.0, 45.0, 180.0, 225.0)
-    ),
-    MURKMIRE(
-        displayName = "Murkmire",
-        defaultIntervalMs = 1500L,
-        anglesDeg = listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)
-    ),
-    SUNKEN_RUINS(
-        displayName = "Sunken Ruins",
-        defaultIntervalMs = 1550L,
-        anglesDeg = listOf(0.0, 90.0, 180.0, -90.0)
-    ),
-    ASHEN_WASTES(
-        displayName = "Ashen Wastes",
-        defaultIntervalMs = 1450L,
-        anglesDeg = listOf(-45.0, 45.0, 135.0, 225.0)
-    ),
-    SHADOW_HOLLOW(
-        displayName = "Shadow Hollow",
-        defaultIntervalMs = 1650L,
-        anglesDeg = listOf(90.0, 135.0, 180.0, 45.0, 0.0)
-    ),
-    CUSTOM(
-        displayName = "Özel Desen (8 Yön)",
-        defaultIntervalMs = 1500L,
-        anglesDeg = listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)
-    )
+    MURKMIRE("Murkmire", 950L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)),
+    MIRROR_LAKE("Mirror Lake", 950L, listOf(0.0, 90.0, 180.0, -90.0)),
+    MOSSY_HOLLOW("Mossy Hollow", 1000L, listOf(180.0, 135.0, 90.0, 45.0, 0.0)),
+    WHISPERING_WOODS("Whispering Woods", 950L, listOf(-45.0, 0.0, 45.0, 90.0, 180.0)),
+    SPIDERROOT_BURROW("Spiderroot Burrow", 1000L, listOf(90.0, 135.0, 180.0, 225.0)),
+    BLIGHTED_GROVE("Blighted Grove", 950L, listOf(0.0, 45.0, 90.0, 180.0)),
+    THE_COLOSSEUM("The Colosseum", 900L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)),
+    HALL_OF_ORDERS("Hall of Orders", 950L, listOf(-90.0, 0.0, 90.0, 180.0)),
+    WAYFARERS_ROW("Wayfarer's Row", 950L, listOf(0.0, 180.0, 90.0, -90.0)),
+    VELMOR_CELLARS("Velmor Cellars", 1000L, listOf(90.0, 0.0, 180.0, -90.0)),
+    VELMORS_KEEP("Velmor's Keep", 950L, listOf(-90.0, -45.0, 0.0, 45.0, 90.0)),
+    REST_HARBOR("Rest Harbor", 1000L, listOf(90.0, 135.0, 180.0, 0.0)),
+    PYRAMID_OF_RAKHET("Pyramid of Rakhet", 950L, listOf(-90.0, -45.0, 0.0, 45.0, 180.0)),
+    CRIMSON_SANDS("Crimson Sands", 900L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)),
+    THE_BLOOD_OBELISK("The Blood Obelisk", 950L, listOf(-45.0, 45.0, 135.0, 225.0)),
+    RAIDER_CAMP("Raider Camp", 950L, listOf(0.0, 90.0, 180.0, -90.0)),
+    THE_RIDDLE_MAZE("The Riddle Maze", 1000L, listOf(0.0, 90.0, 0.0, -90.0, 180.0)),
+    GATE_OF_UMBREVALE("Gate of Umbrevale", 950L, listOf(180.0, -90.0, 0.0, 90.0)),
+    FROSTFANG_GLACIER("Frostfang Glacier", 950L, listOf(-90.0, -45.0, 0.0, 180.0, 225.0)),
+    RIMEFANG_CAVERNS("Rimefang Caverns", 1000L, listOf(180.0, 225.0, -90.0, 0.0)),
+    CLOCKWORK_HALLS("Clockwork Halls", 950L, listOf(0.0, 90.0, 180.0, -90.0)),
+    GREYMALL_PRISON("Greymall Prison", 950L, listOf(0.0, 45.0, 90.0, 180.0)),
+    VELMOR_HOT_SPRINGS("Velmor Hot Springs", 950L, listOf(90.0, 135.0, 180.0, 0.0)),
+    THE_CHAPEL_CRYPT("The Chapel Crypt", 1000L, listOf(180.0, 135.0, 90.0, 0.0)),
+    DRAGONS_ROOST("Dragon's Roost", 900L, listOf(-90.0, -45.0, 0.0, 45.0, 180.0, 225.0)),
+    ASHPEAK("Ashpeak", 950L, listOf(-45.0, 0.0, 45.0, 180.0, 225.0)),
+    MOLTEN_DEPTHS("Molten Depths", 950L, listOf(90.0, 135.0, 180.0, 0.0)),
+    KAMP("Kamp", 950L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)),
+    CUSTOM("Özel Desen (8 Yön)", 950L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0))
 }
 
 data class FarmConfig(
     val walkEnabled: Boolean = true,
-    val targetPlace: TargetPlace = TargetPlace.THE_KEEPERS,
+    val continuousWalk: Boolean = true,
+    val targetPlace: TargetPlace = TargetPlace.MURKMIRE,
     val walkX: Float = 145f,
     val walkY: Float = 760f,
-    val walkIntervalMs: Long = 1500L,
+    val walkIntervalMs: Long = 950L,
+
+    val ocrEnabled: Boolean = true,
+    val stopWalkOnMobMatch: Boolean = true,
+    val targetMobNames: String = "Giant Rat",
 
     val mobCheckEnabled: Boolean = false,
     val mobSampleX: Float = 500f,
@@ -144,12 +143,24 @@ class AutoTapService : AccessibilityService() {
             val hpPct = updateSmoothedHp(rawHpPct)
             val hpLabel = if (hpPct != null) "Can %$hpPct" else "Can ?"
 
+            val ocrService = ScreenCaptureService.instance
+            val matchedMob = if (cfg.ocrEnabled && ocrService != null) {
+                ocrService.maybeRunOcr(now)
+                findMatchedMobName(ocrService.latestOcrText, cfg.targetMobNames)
+            } else {
+                null
+            }
+
+            if (matchedMob != null && cfg.stopWalkOnMobMatch && cfg.walkEnabled) {
+                config = config.copy(walkEnabled = false)
+                statusNote = "OCR: $matchedMob · Durdu"
+            }
+
             if (now < busyUntilMs) {
-                handler.postDelayed(this, 100L)
+                handler.postDelayed(this, 80L)
                 return
             }
 
-            // 1. Can azalınca en küçük pot
             val effectivePotCooldown = if (hpPct != null && hpPct < (cfg.hpThresholdPct / 2)) {
                 (cfg.potCooldownMs * 0.75).toLong().coerceAtLeast(600L)
             } else {
@@ -159,79 +170,104 @@ class AutoTapService : AccessibilityService() {
             if (hpPct != null && hpPct <= cfg.hpThresholdPct && (now - lastPotMs >= effectivePotCooldown)) {
                 val ok = tap((cfg.smallPotX / 1000f) * width, (cfg.smallPotY / 1000f) * height)
                 lastPotMs = now
-                busyUntilMs = now + 180L
+                busyUntilMs = now + 150L
                 if (ok) potCount++
                 statusNote = if (ok) "Pot #$potCount (%$hpPct)" else "Pot hatası"
-                handler.postDelayed(this, 120L)
+                handler.postDelayed(this, 100L)
                 return
             }
 
-            // 2. Mağara / Giriş butonu algılama
             if (cfg.enterCaveEnabled && (now - lastEnterMs >= cfg.enterCaveCooldownMs) && isEnterButtonVisible(cfg)) {
                 val ok = tap((cfg.enterCaveX / 1000f) * width, (cfg.enterCaveY / 1000f) * height)
                 lastEnterMs = now
-                busyUntilMs = now + 240L
+                busyUntilMs = now + 200L
                 statusNote = if (ok) "Giriş tıklandı" else "Giriş hatası"
-                handler.postDelayed(this, 140L)
+                handler.postDelayed(this, 110L)
                 return
             }
 
-            // Yaratık/hedef kontrolü
-            val targetPresent = if (!cfg.mobCheckEnabled || cfg.mobMode == 0) {
+            val targetPresent = if (matchedMob != null) {
+                true
+            } else if (!cfg.mobCheckEnabled || cfg.mobMode == 0) {
                 true
             } else {
                 isTargetIndicatorPresent(cfg)
             }
 
-            // 3. Ulti / Yetenek butonu
             if (cfg.ultiEnabled && targetPresent && (now - lastUltiMs >= cfg.ultiIntervalMs)) {
                 val dispatched = tap((cfg.ultiX / 1000f) * width, (cfg.ultiY / 1000f) * height)
                 lastUltiMs = now
-                busyUntilMs = now + 220L
+                busyUntilMs = now + 170L
                 if (dispatched) ultiCount++
                 statusNote = if (dispatched) "$hpLabel · Ulti #$ultiCount" else "$hpLabel · Ulti İzin?"
-                handler.postDelayed(this, 120L)
+                handler.postDelayed(this, 100L)
                 return
             }
 
-            // 4. Saldırı butonu
             if (targetPresent && (now - lastAttackMs >= cfg.attackIntervalMs)) {
                 val dispatched = tap((cfg.attackX / 1000f) * width, (cfg.attackY / 1000f) * height)
                 lastAttackMs = now
-                busyUntilMs = now + 180L
-                statusNote = if (dispatched) {
-                    if (cfg.walkEnabled) "$hpLabel · ${cfg.targetPlace.displayName}" else "$hpLabel · Yürü Kapalı"
-                } else {
-                    "$hpLabel · Dokunma İzin?"
+                busyUntilMs = now + 140L
+                statusNote = when {
+                    !dispatched -> "$hpLabel · Dokunma İzin?"
+                    matchedMob != null -> "$hpLabel · OCR: $matchedMob"
+                    config.walkEnabled -> "$hpLabel · ${cfg.targetPlace.displayName}"
+                    else -> "$hpLabel · Yürü Kapalı"
                 }
-                handler.postDelayed(this, 120L)
+                handler.postDelayed(this, 100L)
                 return
             }
 
-            // 5. Oto Yürüme (yalnızca anahtar açıksa)
-            if (cfg.walkEnabled && (now - lastWalkMs >= cfg.walkIntervalMs)) {
+            val effectiveWalkInterval = if (cfg.continuousWalk) {
+                cfg.walkIntervalMs.coerceAtMost(750L)
+            } else {
+                cfg.walkIntervalMs
+            }
+
+            if (config.walkEnabled && (now - lastWalkMs >= effectiveWalkInterval)) {
                 val angles = cfg.targetPlace.anglesDeg
                 val angleDeg = angles[walkStepIndex % angles.size]
                 walkStepIndex++
 
                 val rad = Math.toRadians(angleDeg)
-                val radiusNorm = 56f
+                val radiusNorm = if (cfg.continuousWalk) 68f else 56f
                 val startX = ((cfg.walkX / 1000f) * width).coerceIn(1f, width - 2f)
                 val startY = ((cfg.walkY / 1000f) * height).coerceIn(1f, height - 2f)
                 val endX = ((cfg.walkX + (cos(rad) * radiusNorm).toFloat()).coerceIn(0f, 1000f) / 1000f) * width
                 val endY = ((cfg.walkY + (sin(rad) * radiusNorm).toFloat()).coerceIn(0f, 1000f) / 1000f) * height
 
-                val durationMs = 560L
+                val durationMs = if (cfg.continuousWalk) 880L else 560L
                 val dispatched = dragJoystick(startX, startY, endX, endY, durationMs)
                 lastWalkMs = now
-                busyUntilMs = now + durationMs + 120L
-                statusNote = if (dispatched) "$hpLabel · ${cfg.targetPlace.displayName}" else "$hpLabel · Sürükleme İzin?"
+                busyUntilMs = if (cfg.continuousWalk) now + 180L else now + durationMs + 100L
+                statusNote = if (dispatched) {
+                    if (cfg.continuousWalk) "$hpLabel · ▶ ${cfg.targetPlace.displayName}"
+                    else "$hpLabel · ${cfg.targetPlace.displayName}"
+                } else {
+                    "$hpLabel · Sürükleme İzin?"
+                }
             } else {
-                statusNote = if (cfg.walkEnabled) "$hpLabel · ${cfg.targetPlace.displayName}" else "$hpLabel · Yürü Kapalı"
+                statusNote = when {
+                    matchedMob != null -> "$hpLabel · OCR: $matchedMob"
+                    config.walkEnabled -> "$hpLabel · ${cfg.targetPlace.displayName}"
+                    else -> "$hpLabel · Yürü Kapalı"
+                }
             }
 
-            handler.postDelayed(this, 120L)
+            handler.postDelayed(this, 90L)
         }
+    }
+
+    private fun findMatchedMobName(ocrText: String, targetNamesCsv: String): String? {
+        if (ocrText.isBlank() || targetNamesCsv.isBlank()) return null
+        val haystack = ocrText.lowercase()
+        val targets = targetNamesCsv.split(",").map { it.trim() }.filter { it.length >= 2 }
+        for (t in targets) {
+            if (haystack.contains(t.lowercase())) {
+                return t
+            }
+        }
+        return null
     }
 
     private fun isTargetIndicatorPresent(cfg: FarmConfig): Boolean {
@@ -249,8 +285,7 @@ class AutoTapService : AccessibilityService() {
 
     private fun updateSmoothedHp(rawHpPct: Int?): Int? {
         if (rawHpPct == null) {
-            hpHistory.clear()
-            return null
+            return if (hpHistory.isNotEmpty()) hpHistory.average().roundToInt() else null
         }
         if (hpHistory.size >= 3) {
             hpHistory.removeFirst()
@@ -304,8 +339,7 @@ class AutoTapService : AccessibilityService() {
             }
         }
 
-        // Hiç kırmızı yoksa can barı görünmüyor demektir (%0 sayma)
-        if (validSamples < (sampleCount / 2) || activeSamples == 0) return null
+        if (validSamples < (sampleCount / 2)) return null
         return ((activeSamples.toFloat() / validSamples.toFloat()) * 100f).roundToInt().coerceIn(0, 100)
     }
 

@@ -1,155 +1,671 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="18dp">
+    android:background="#0F131A"
+    android:padding="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <TextView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="LAND OF VELMORIA FARM v1.11"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            android:paddingBottom="6dp" />
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="#181E29"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="#2A3446"
+            app:strokeWidth="1dp">
 
-        <TextView
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="LAND OF VELMORIA FARM"
+                    android:textColor="#F8FAFC"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="v1.14 · Modern Arayüz &amp; OCR"
+                    android:textColor="#94A3B8"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Not: Gerçek harita/OCR konum tanıma yapmaz; ekrandaki metinleri okuyup joystick sürükleme ve zamanlama kurallarıyla çalışır."
+                    android:textColor="#CBD5E1"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Ayarlarınız otomatik kaydedilir. Not: Bu araç gerçek harita/konum veya yaratık adı tanıma (OCR) yapmaz; ekran rengi, zamanlama ve joystick sürükleme kurallarıyla çalışır."
-            android:paddingBottom="10dp" />
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="#181E29"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="#2A3446"
+            app:strokeWidth="1dp">
 
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/swWalkEnabled"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Yürüyüş ve Bölge"
+                    android:textColor="#818CF8"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swWalkEnabled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:checked="true"
+                    android:text="Oto Yürüme Aktif"
+                    android:textColor="#F1F5F9" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swContinuousWalk"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Kesintisiz Yürüyüş Modu"
+                    android:textColor="#F1F5F9" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Harita / Bölge / Yer Seçimi"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp" />
+
+                <Spinner
+                    android:id="@+id/spTargetPlace"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:backgroundTint="#818CF8" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Joystick Merkez X / Y / Yenileme (ms)"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etWalkX"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="145"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etWalkY"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="760"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etWalkInterval"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="950"
+                        android:textColor="#F8FAFC" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:checked="true"
-            android:text="Oto Yürüme Aktif (Kapatılınca Durur)" />
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="#181E29"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="#2A3446"
+            app:strokeWidth="1dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Harita / Bölge Profili"
-            android:textStyle="bold" />
-        <Spinner
-            android:id="@+id/spTargetPlace"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Yaratık &amp; OCR Ayarları"
+                    android:textColor="#34D399"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swOcrEnabled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:checked="true"
+                    android:text="OCR Ekran Okuma Aktif"
+                    android:textColor="#F1F5F9" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swStopWalkOnMobMatch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Hedef Yaratık Görülünce Yürümeyi Durdur"
+                    android:textColor="#F1F5F9" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Hedef Yaratık Adı (virgülle ayırın)"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/etTargetMobName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="#111620"
+                    android:hint="Örn: Giant Rat, Night Bat, Snake"
+                    android:padding="10dp"
+                    android:text="Giant Rat"
+                    android:textColor="#F8FAFC"
+                    android:textColorHint="#64748B" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swTargetCheckEnabled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:checked="false"
+                    android:text="Hedef Renk Göstergesi Algılanınca Saldır"
+                    android:textColor="#F1F5F9" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Renk Örnekleme X / Y (0-1000) / Mod (0-1)"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etMobX"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="500"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etMobY"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="220"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etMobMode"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="0"
+                        android:textColor="#F8FAFC" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Joystick Merkez X / Y / Adım Aralığı (ms)" />
-        <EditText android:id="@+id/etWalkX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="145" />
-        <EditText android:id="@+id/etWalkY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="760" />
-        <EditText android:id="@+id/etWalkInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="1500" />
-
-        <TextView
-            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="Yaratık / Hedef Ayarları"
-            android:textStyle="bold" />
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="#181E29"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="#2A3446"
+            app:strokeWidth="1dp">
 
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/swTargetCheckEnabled"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Saldırı, Ulti, Giriş &amp; Can / Pot"
+                    android:textColor="#F59E0B"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swEnterCaveEnabled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:checked="true"
+                    android:text="Mağara / Giriş Butonu Çıkınca Tıkla"
+                    android:textColor="#F1F5F9" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Giriş Butonu X / Y / Bekleme (ms)"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etEnterX"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="820"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etEnterY"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="650"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etEnterCooldown"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="2500"
+                        android:textColor="#F8FAFC" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Saldırı Butonu X / Y / Aralık (ms)"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etAttackX"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="910"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etAttackY"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="780"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etAttackInterval"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="500"
+                        android:textColor="#F8FAFC" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swUltiEnabled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:checked="true"
+                    android:text="Ulti (Yetenek) Butonuna Bas"
+                    android:textColor="#F1F5F9" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ulti Butonu X / Y / Aralık (ms)"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etUltiX"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="760"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etUltiY"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="560"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etUltiInterval"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="3500"
+                        android:textColor="#F8FAFC" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Küçük Pot Slotu X / Y / Bekleme (ms)"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etSmallPotX"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="430"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etSmallPotY"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="885"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etPotCooldown"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="1800"
+                        android:textColor="#F8FAFC" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Can Barı Sol X / Sağ X / Y / Eşik (%)"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etHpStartX"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="438"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etHpEndX"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="562"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etHpBarY"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="682"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etHpThresholdPct"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="#111620"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="65"
+                        android:textColor="#F8FAFC" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:checked="false"
-            android:text="Hedef/Yaratık Göstergesi Algılanınca Saldır" />
+            app:cardBackgroundColor="#181E29"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="#2A3446"
+            app:strokeWidth="1dp">
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Yaratık/Hedef Örnekleme X / Y (0-1000)" />
-        <EditText android:id="@+id/etMobX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="500" />
-        <EditText android:id="@+id/etMobY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="220" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Yaratık Modu (0: Her Zaman Saldır, 1: Sadece Hedef Varken)" />
-        <EditText android:id="@+id/etMobMode" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="0" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAccessibility"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="1. Erişilebilirlik İzni" />
 
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/swEnterCaveEnabled"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:checked="true"
-            android:text="Mağara / Zindan / Giriş Butonu Çıkınca Tıkla" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOverlay"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="2. Üstte Gösterme İzni" />
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Giriş Butonu X / Y ve Bekleme (ms)" />
-        <EditText android:id="@+id/etEnterX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="820" />
-        <EditText android:id="@+id/etEnterY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="650" />
-        <EditText android:id="@+id/etEnterCooldown" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="2500" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnScreenCapture"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="3. Ekran Analizi (OCR) İzni" />
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Saldırı Butonu X / Y / Aralık (ms)" />
-        <EditText android:id="@+id/etAttackX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="910" />
-        <EditText android:id="@+id/etAttackY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="780" />
-        <EditText android:id="@+id/etAttackInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="500" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnShowMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="4. Kaydet ve Yüzen Menüyü Aç" />
 
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/swUltiEnabled"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:checked="true"
-            android:text="Ulti (Yetenek) Butonuna Bas" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHideMenu"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Durdur ve Menüyü Kapat" />
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ulti Butonu X / Y / Aralık (ms)" />
-        <EditText android:id="@+id/etUltiX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="760" />
-        <EditText android:id="@+id/etUltiY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="560" />
-        <EditText android:id="@+id/etUltiInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="3500" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="En Küçük Pot Slotu X / Y / Bekleme (ms)" />
-        <EditText android:id="@+id/etSmallPotX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="430" />
-        <EditText android:id="@+id/etSmallPotY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="885" />
-        <EditText android:id="@+id/etPotCooldown" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="1800" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Can Barı Sol X / Sağ X / Y ve Pot Eşiği (%)" />
-        <EditText android:id="@+id/etHpStartX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="438" />
-        <EditText android:id="@+id/etHpEndX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="562" />
-        <EditText android:id="@+id/etHpBarY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="682" />
-        <EditText android:id="@+id/etHpThresholdPct" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="65" />
-
-        <Button
-            android:id="@+id/btnAccessibility"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="1. ERİŞİLEBİLİRLİK İZNİNİ AÇ" />
-
-        <Button
-            android:id="@+id/btnOverlay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="2. ÜSTTE GÖSTERME İZNİNİ AÇ" />
-
-        <Button
-            android:id="@+id/btnScreenCapture"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="3. EKRAN ANALİZİ İZNİ VER" />
-
-        <Button
-            android:id="@+id/btnShowMenu"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="4. KAYDET VE YÜZEN MENÜYÜ AÇ" />
-
-        <Button
-            android:id="@+id/btnHideMenu"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="DURDUR VE MENÜYÜ KAPAT" />
-
-        <TextView
-            android:id="@+id/tvStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Durum: Hazır" />
+                <TextView
+                    android:id="@+id/tvStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Durum: Hazır"
+                    android:textColor="#94A3B8"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 </ScrollView>

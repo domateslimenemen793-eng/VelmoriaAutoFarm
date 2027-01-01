@@ -11,8 +11,8 @@ android {
         applicationId = "com.velmoria.autofarm"
         minSdk = 24
         targetSdk = 34
-        versionCode = 12
-        versionName = "1.11-Velmoria"
+        versionCode = 15
+        versionName = "1.14-Velmoria-UI"
     }
 
     compileOptions {
@@ -28,4 +28,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.android.material:material:1.11.0")
+    implementation("com.google.mlkit:text-recognition:16.0.0")
 }

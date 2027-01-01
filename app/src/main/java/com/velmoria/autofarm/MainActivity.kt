@@ -16,7 +16,7 @@ import android.widget.Spinner
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.SwitchCompat
+import com.google.android.material.materialswitch.MaterialSwitch
 
 class MainActivity : AppCompatActivity() {
 
@@ -31,7 +31,7 @@ class MainActivity : AppCompatActivity() {
                     putExtra("DATA", result.data)
                 }
                 startForegroundService(serviceIntent)
-                tvStatus.text = "Durum: Ekran analizi aktif."
+                tvStatus.text = "Durum: Ekran analizi ve OCR aktif."
             } else {
                 tvStatus.text = "Durum: Ekran analizi izni verilmedi."
             }
@@ -41,18 +41,23 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val swWalkEnabled = findViewById<SwitchCompat>(R.id.swWalkEnabled)
+        val swWalkEnabled = findViewById<MaterialSwitch>(R.id.swWalkEnabled)
+        val swContinuousWalk = findViewById<MaterialSwitch>(R.id.swContinuousWalk)
         val spTargetPlace = findViewById<Spinner>(R.id.spTargetPlace)
         val etWalkX = findViewById<EditText>(R.id.etWalkX)
         val etWalkY = findViewById<EditText>(R.id.etWalkY)
         val etWalkInterval = findViewById<EditText>(R.id.etWalkInterval)
 
-        val swTargetCheckEnabled = findViewById<SwitchCompat>(R.id.swTargetCheckEnabled)
+        val swOcrEnabled = findViewById<MaterialSwitch>(R.id.swOcrEnabled)
+        val swStopWalkOnMobMatch = findViewById<MaterialSwitch>(R.id.swStopWalkOnMobMatch)
+        val etTargetMobName = findViewById<EditText>(R.id.etTargetMobName)
+
+        val swTargetCheckEnabled = findViewById<MaterialSwitch>(R.id.swTargetCheckEnabled)
         val etMobX = findViewById<EditText>(R.id.etMobX)
         val etMobY = findViewById<EditText>(R.id.etMobY)
         val etMobMode = findViewById<EditText>(R.id.etMobMode)
 
-        val swEnterCaveEnabled = findViewById<SwitchCompat>(R.id.swEnterCaveEnabled)
+        val swEnterCaveEnabled = findViewById<MaterialSwitch>(R.id.swEnterCaveEnabled)
         val etEnterX = findViewById<EditText>(R.id.etEnterX)
         val etEnterY = findViewById<EditText>(R.id.etEnterY)
         val etEnterCooldown = findViewById<EditText>(R.id.etEnterCooldown)
@@ -61,7 +66,7 @@ class MainActivity : AppCompatActivity() {
         val etAttackY = findViewById<EditText>(R.id.etAttackY)
         val etAttackInterval = findViewById<EditText>(R.id.etAttackInterval)
 
-        val swUltiEnabled = findViewById<SwitchCompat>(R.id.swUltiEnabled)
+        val swUltiEnabled = findViewById<MaterialSwitch>(R.id.swUltiEnabled)
         val etUltiX = findViewById<EditText>(R.id.etUltiX)
         val etUltiY = findViewById<EditText>(R.id.etUltiY)
         val etUltiInterval = findViewById<EditText>(R.id.etUltiInterval)
@@ -80,15 +85,19 @@ class MainActivity : AppCompatActivity() {
         val placeNames = TargetPlace.entries.map { it.displayName }
         spTargetPlace.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, placeNames)
 
-        // Kayıtlı ayarları geri yükle
         val savedCfg = loadConfigFromPrefs()
         AutoTapService.config = savedCfg
 
         swWalkEnabled.isChecked = savedCfg.walkEnabled
+        swContinuousWalk.isChecked = savedCfg.continuousWalk
         spTargetPlace.setSelection(TargetPlace.entries.indexOf(savedCfg.targetPlace).coerceAtLeast(0))
         etWalkX.setText(savedCfg.walkX.toInt().toString())
         etWalkY.setText(savedCfg.walkY.toInt().toString())
         etWalkInterval.setText(savedCfg.walkIntervalMs.toString())
+
+        swOcrEnabled.isChecked = savedCfg.ocrEnabled
+        swStopWalkOnMobMatch.isChecked = savedCfg.stopWalkOnMobMatch
+        etTargetMobName.setText(savedCfg.targetMobNames)
 
         swTargetCheckEnabled.isChecked = savedCfg.mobCheckEnabled
         etMobX.setText(savedCfg.mobSampleX.toInt().toString())
@@ -125,7 +134,7 @@ class MainActivity : AppCompatActivity() {
                     firstSpinnerTrigger = false
                     return
                 }
-                val selected = TargetPlace.entries.getOrElse(position) { TargetPlace.THE_KEEPERS }
+                val selected = TargetPlace.entries.getOrElse(position) { TargetPlace.MURKMIRE }
                 if (selected != TargetPlace.CUSTOM) {
                     etWalkInterval.setText(selected.defaultIntervalMs.toString())
                 }
@@ -164,15 +173,20 @@ class MainActivity : AppCompatActivity() {
             val startX = (etHpStartX.text.toString().toFloatOrNull() ?: 438f).coerceIn(0f, 1000f)
             val endX = (etHpEndX.text.toString().toFloatOrNull() ?: 562f).coerceIn(0f, 1000f)
             val selectedPlace = TargetPlace.entries.getOrElse(spTargetPlace.selectedItemPosition) {
-                TargetPlace.THE_KEEPERS
+                TargetPlace.MURKMIRE
             }
 
             val cfg = FarmConfig(
                 walkEnabled = swWalkEnabled.isChecked,
+                continuousWalk = swContinuousWalk.isChecked,
                 targetPlace = selectedPlace,
                 walkX = (etWalkX.text.toString().toFloatOrNull() ?: 145f).coerceIn(0f, 1000f),
                 walkY = (etWalkY.text.toString().toFloatOrNull() ?: 760f).coerceIn(0f, 1000f),
-                walkIntervalMs = (etWalkInterval.text.toString().toLongOrNull() ?: selectedPlace.defaultIntervalMs).coerceAtLeast(600L),
+                walkIntervalMs = (etWalkInterval.text.toString().toLongOrNull() ?: selectedPlace.defaultIntervalMs).coerceAtLeast(350L),
+
+                ocrEnabled = swOcrEnabled.isChecked,
+                stopWalkOnMobMatch = swStopWalkOnMobMatch.isChecked,
+                targetMobNames = etTargetMobName.text.toString().trim(),
 
                 mobCheckEnabled = swTargetCheckEnabled.isChecked,
                 mobSampleX = (etMobX.text.toString().toFloatOrNull() ?: 500f).coerceIn(0f, 1000f),
@@ -206,7 +220,7 @@ class MainActivity : AppCompatActivity() {
             saveConfigToPrefs(cfg)
             AutoTapService.config = cfg
             startService(Intent(this, FloatingControlService::class.java))
-            tvStatus.text = "Durum: Ayarlar kaydedildi ve yüzen menü açıldı. Bölge: ${selectedPlace.displayName}"
+            tvStatus.text = "Durum: Ayarlar kaydedildi ve yüzen menü açıldı. OCR: ${if (cfg.ocrEnabled) "AÇIK" else "KAPALI"}"
         }
 
         findViewById<Button>(R.id.btnHideMenu).setOnClickListener {
@@ -220,10 +234,14 @@ class MainActivity : AppCompatActivity() {
     private fun saveConfigToPrefs(cfg: FarmConfig) {
         prefs.edit()
             .putBoolean("walkEnabled", cfg.walkEnabled)
+            .putBoolean("continuousWalk", cfg.continuousWalk)
             .putString("targetPlace", cfg.targetPlace.name)
             .putFloat("walkX", cfg.walkX)
             .putFloat("walkY", cfg.walkY)
             .putLong("walkIntervalMs", cfg.walkIntervalMs)
+            .putBoolean("ocrEnabled", cfg.ocrEnabled)
+            .putBoolean("stopWalkOnMobMatch", cfg.stopWalkOnMobMatch)
+            .putString("targetMobNames", cfg.targetMobNames)
             .putBoolean("mobCheckEnabled", cfg.mobCheckEnabled)
             .putFloat("mobSampleX", cfg.mobSampleX)
             .putFloat("mobSampleY", cfg.mobSampleY)
@@ -250,14 +268,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadConfigFromPrefs(): FarmConfig {
-        val placeName = prefs.getString("targetPlace", TargetPlace.THE_KEEPERS.name)
-        val place = TargetPlace.entries.firstOrNull { it.name == placeName } ?: TargetPlace.THE_KEEPERS
+        val placeName = prefs.getString("targetPlace", TargetPlace.MURKMIRE.name)
+        val place = TargetPlace.entries.firstOrNull { it.name == placeName } ?: TargetPlace.MURKMIRE
         return FarmConfig(
             walkEnabled = prefs.getBoolean("walkEnabled", true),
+            continuousWalk = prefs.getBoolean("continuousWalk", true),
             targetPlace = place,
             walkX = prefs.getFloat("walkX", 145f).coerceIn(0f, 1000f),
             walkY = prefs.getFloat("walkY", 760f).coerceIn(0f, 1000f),
-            walkIntervalMs = prefs.getLong("walkIntervalMs", place.defaultIntervalMs).coerceAtLeast(600L),
+            walkIntervalMs = prefs.getLong("walkIntervalMs", place.defaultIntervalMs).coerceAtLeast(350L),
+            ocrEnabled = prefs.getBoolean("ocrEnabled", true),
+            stopWalkOnMobMatch = prefs.getBoolean("stopWalkOnMobMatch", true),
+            targetMobNames = prefs.getString("targetMobNames", "Giant Rat") ?: "Giant Rat",
             mobCheckEnabled = prefs.getBoolean("mobCheckEnabled", false),
             mobSampleX = prefs.getFloat("mobSampleX", 500f).coerceIn(0f, 1000f),
             mobSampleY = prefs.getFloat("mobSampleY", 220f).coerceIn(0f, 1000f),

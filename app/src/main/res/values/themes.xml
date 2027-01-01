@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Velmoria.Dark" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#6366F1</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#10B981</item>
+        <item name="android:windowBackground">#0F131A</item>
+    </style>
+</resources>

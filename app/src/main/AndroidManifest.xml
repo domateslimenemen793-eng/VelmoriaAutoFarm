@@ -9,7 +9,7 @@
         android:allowBackup="true"
         android:label="LAND OF VELMORIA FARM"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+        android:theme="@style/Theme.Velmoria.Dark">
 
         <activity
             android:name=".MainActivity"

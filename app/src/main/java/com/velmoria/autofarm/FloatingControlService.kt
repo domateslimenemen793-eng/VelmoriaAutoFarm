@@ -4,6 +4,7 @@ import android.app.Service
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -44,7 +45,7 @@ class FloatingControlService : Service() {
             WindowManager.LayoutParams.TYPE_PHONE
         }
 
-        val maxPanelWidth = (resources.displayMetrics.widthPixels * 0.80f).toInt().coerceAtLeast(360)
+        val maxPanelWidth = (resources.displayMetrics.widthPixels * 0.82f).toInt().coerceAtLeast(360)
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -58,10 +59,16 @@ class FloatingControlService : Service() {
             y = 180
         }
 
+        val barBg = GradientDrawable().apply {
+            setColor(Color.parseColor("#E6111622"))
+            cornerRadius = 28f
+            setStroke(2, Color.parseColor("#334155"))
+        }
+
         val outerBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setBackgroundColor(Color.parseColor("#E0000000"))
-            setPadding(10, 6, 10, 6)
+            background = barBg
+            setPadding(12, 8, 12, 8)
             gravity = Gravity.CENTER_VERTICAL
         }
 
@@ -119,7 +126,7 @@ class FloatingControlService : Service() {
 
         val infoView = TextView(this).apply {
             text = "Hazır"
-            setTextColor(Color.WHITE)
+            setTextColor(Color.parseColor("#F8FAFC"))
             setPadding(10, 0, 10, 0)
             maxLines = 1
         }
@@ -130,7 +137,6 @@ class FloatingControlService : Service() {
         innerContainer.addView(infoView)
         scrollArea.addView(innerContainer)
 
-        // X butonu ScrollView dışında sabit sağ kenarda yer alır; asla kaybolmaz
         val btnClose = Button(this).apply {
             minWidth = 0
             minimumWidth = 0
