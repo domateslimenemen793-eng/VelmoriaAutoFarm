@@ -7,29 +7,31 @@ import android.graphics.Path
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 data class FarmConfig(
-    val attackX: Float = 900f,
-    val attackY: Float = 800f,
-    val attackIntervalMs: Long = 500L,
+    val attackX: Float = 910f,
+    val attackY: Float = 780f,
+    val attackIntervalMs: Long = 450L,
 
-    val walkX: Float = 650f,
-    val walkY: Float = 550f,
-    val walkIntervalMs: Long = 2500L,
+    val walkX: Float = 145f,
+    val walkY: Float = 760f,
+    val walkIntervalMs: Long = 1600L,
 
-    val ultiX: Float = 780f,
-    val ultiY: Float = 720f,
-    val ultiIntervalMs: Long = 5000L,
+    val ultiX: Float = 760f,
+    val ultiY: Float = 560f,
+    val ultiIntervalMs: Long = 3500L,
 
-    val smallPotX: Float = 350f,
-    val smallPotY: Float = 920f,
-    val potCooldownMs: Long = 2500L,
+    val smallPotX: Float = 430f,
+    val smallPotY: Float = 885f,
+    val potCooldownMs: Long = 2200L,
 
-    val hpBarStartX: Float = 120f,
-    val hpBarEndX: Float = 320f,
-    val hpBarY: Float = 880f,
-    val hpThresholdPct: Int = 55
+    val hpBarStartX: Float = 438f,
+    val hpBarEndX: Float = 562f,
+    val hpBarY: Float = 682f,
+    val hpThresholdPct: Int = 60
 )
 
 class AutoTapService : AccessibilityService() {
@@ -48,7 +50,7 @@ class AutoTapService : AccessibilityService() {
     private var lastWalkMs = 0L
     private var lastUltiMs = 0L
     private var lastPotMs = 0L
-    private var walkStepIndex = 0
+    private var walkAngleIndex = 0
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -74,9 +76,9 @@ class AutoTapService : AccessibilityService() {
             val hpPct = estimateHpPercentage(cfg)
             lastEstimatedHpPct = hpPct
 
-            // 1. Öncelik: Can belirlenen eşiğin altındaysa en küçük pottan bas
+            // 1. Can analizi geçerli ise ve can eşiğin altındaysa küçük pot bas
             val effectiveCooldown = if (hpPct != null && hpPct < (cfg.hpThresholdPct / 2)) {
-                (cfg.potCooldownMs * 0.65).toLong().coerceAtLeast(400L)
+                (cfg.potCooldownMs * 0.75).toLong().coerceAtLeast(600L)
             } else {
                 cfg.potCooldownMs
             }
@@ -84,80 +86,72 @@ class AutoTapService : AccessibilityService() {
             if (hpPct != null && hpPct <= cfg.hpThresholdPct && (now - lastPotMs >= effectiveCooldown)) {
                 tap((cfg.smallPotX / 1000f) * width, (cfg.smallPotY / 1000f) * height)
                 lastPotMs = now
-                statusNote = "Pot basıldı (%$hpPct)"
+                statusNote = "Pot (%$hpPct)"
             } else if (hpPct != null) {
-                statusNote = "Can ~%$hpPct"
+                statusNote = "Can %$hpPct"
             } else {
-                statusNote = "Zamanlı mod"
+                statusNote = "Can ?"
             }
 
-            // 2. Saldırı döngüsü
+            // 2. Saldırı butonu
             if (now - lastAttackMs >= cfg.attackIntervalMs) {
                 tap((cfg.attackX / 1000f) * width, (cfg.attackY / 1000f) * height)
                 lastAttackMs = now
             }
 
-            // 3. Ulti döngüsü (can çok kritik değilse ve pot ile çakışmıyorsa)
-            val criticalLowHp = hpPct != null && hpPct < 25
-            if (!criticalLowHp && (now - lastUltiMs >= cfg.ultiIntervalMs)) {
+            // 3. Ulti / yetenek butonu
+            if (now - lastUltiMs >= cfg.ultiIntervalMs) {
                 tap((cfg.ultiX / 1000f) * width, (cfg.ultiY / 1000f) * height)
                 lastUltiMs = now
             }
 
-            // 4. Kendiliğinden yürüme (kısa mikro-sapmalarla tek noktaya kilitlenmeyi azaltır)
-            val recentCombatOrPot = (now - lastPotMs) < 600L
-            if (!recentCombatOrPot && (now - lastWalkMs >= cfg.walkIntervalMs)) {
-                val jitterX = when (walkStepIndex % 3) {
-                    0 -> 0f
-                    1 -> 28f
-                    else -> -28f
-                }
-                val jitterY = when (walkStepIndex % 3) {
-                    0 -> 0f
-                    1 -> -22f
-                    else -> 22f
-                }
-                walkStepIndex++
+            // 4. Kendiliğinden yürüme: sol analog joystick merkezinden dışa doğru sürükle/bırak
+            if (now - lastWalkMs >= cfg.walkIntervalMs) {
+                val anglesDeg = listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)
+                val rad = Math.toRadians(anglesDeg[walkAngleIndex % anglesDeg.size])
+                walkAngleIndex++
 
-                val wx = ((cfg.walkX + jitterX).coerceIn(0f, 1000f) / 1000f) * width
-                val wy = ((cfg.walkY + jitterY).coerceIn(0f, 1000f) / 1000f) * height
-                tap(wx, wy)
+                val radiusNorm = 52f
+                val startX = ((cfg.walkX / 1000f) * width).coerceIn(1f, width - 2f)
+                val startY = ((cfg.walkY / 1000f) * height).coerceIn(1f, height - 2f)
+                val endX = ((cfg.walkX + (cos(rad) * radiusNorm).toFloat()).coerceIn(0f, 1000f) / 1000f) * width
+                val endY = ((cfg.walkY + (sin(rad) * radiusNorm).toFloat()).coerceIn(0f, 1000f) / 1000f) * height
+
+                dragJoystick(startX, startY, endX, endY, 650L)
                 lastWalkMs = now
             }
 
-            handler.postDelayed(this, 120L)
+            handler.postDelayed(this, 140L)
         }
     }
 
     private fun estimateHpPercentage(cfg: FarmConfig): Int? {
         val captureService = ScreenCaptureService.instance ?: return null
-        val sampleCount = 9
         if (cfg.hpBarEndX <= cfg.hpBarStartX) return null
-        // Tüm noktalar aynı kareden okunur; ekran değişmediyse son değer geçerlidir
-        val frame = captureService.acquireFrame() ?: return lastEstimatedHpPct
 
+        val sampleCount = 11
         var activeSamples = 0
         var validSamples = 0
 
         for (i in 0 until sampleCount) {
             val frac = i.toFloat() / (sampleCount - 1).toFloat()
             val sx = cfg.hpBarStartX + (cfg.hpBarEndX - cfg.hpBarStartX) * frac
-            val pixel = captureService.samplePixel(frame, sx, cfg.hpBarY) ?: continue
+            val pixel = captureService.sampleNormalizedPixel(sx, cfg.hpBarY) ?: continue
             validSamples++
 
             val r = Color.red(pixel)
             val g = Color.green(pixel)
             val b = Color.blue(pixel)
 
-            // Can barının kırmızı/dolu segmenti için esnek renk kontrolü
-            val isHpSegment = r >= 120 && (r - g) >= 25 && (r - b) >= 25
-            if (isHpSegment) {
+            // Dolu kırmızı can barı: belirgin kırmızı kanal, düşük yeşil/mavi ve yeterli parlaklık
+            val isRedHp = r >= 135 && g <= 95 && b <= 95 && (r - g) >= 55 && (r - b) >= 55
+            if (isRedHp) {
                 activeSamples++
             }
         }
 
-        frame.close()
-        if (validSamples == 0) return null
+        // Hiçbir örnek okunamadıysa veya boş/koyu ekran/menü yüzünden %0'a takılıyorsa güvenilmez say
+        if (validSamples < (sampleCount / 2)) return null
         return ((activeSamples.toFloat() / validSamples.toFloat()) * 100f).roundToInt().coerceIn(0, 100)
     }
 
@@ -169,8 +163,7 @@ class AutoTapService : AccessibilityService() {
         lastWalkMs = 0L
         lastUltiMs = 0L
         lastPotMs = 0L
-        walkStepIndex = 0
-        lastEstimatedHpPct = null
+        walkAngleIndex = 0
         statusNote = "Başladı"
         handler.post(loopRunnable)
     }
@@ -183,7 +176,17 @@ class AutoTapService : AccessibilityService() {
 
     private fun tap(x: Float, y: Float) {
         val path = Path().apply { moveTo(x, y) }
-        val stroke = GestureDescription.StrokeDescription(path, 0L, 60L)
+        val stroke = GestureDescription.StrokeDescription(path, 0L, 65L)
+        val gesture = GestureDescription.Builder().addStroke(stroke).build()
+        dispatchGesture(gesture, null, null)
+    }
+
+    private fun dragJoystick(startX: Float, startY: Float, endX: Float, endY: Float, durationMs: Long) {
+        val path = Path().apply {
+            moveTo(startX, startY)
+            lineTo(endX, endY)
+        }
+        val stroke = GestureDescription.StrokeDescription(path, 0L, durationMs)
         val gesture = GestureDescription.Builder().addStroke(stroke).build()
         dispatchGesture(gesture, null, null)
     }

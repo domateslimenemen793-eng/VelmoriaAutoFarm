@@ -49,7 +49,7 @@ class FloatingControlService : Service() {
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = 40
-            y = 200
+            y = 180
         }
 
         val container = LinearLayout(this).apply {

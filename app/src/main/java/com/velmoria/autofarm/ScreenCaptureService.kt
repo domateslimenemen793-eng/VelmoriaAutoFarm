@@ -6,26 +6,28 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
-import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
-import android.media.Image
 import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import java.nio.ByteBuffer
 
 class ScreenCaptureService : Service() {
 
     private var mediaProjection: MediaProjection? = null
     private var virtualDisplay: VirtualDisplay? = null
     private var imageReader: ImageReader? = null
+
+    @Volatile
+    private var latestBitmap: Bitmap? = null
+    private val bitmapLock = Any()
 
     override fun onCreate() {
         super.onCreate()
@@ -55,6 +57,39 @@ class ScreenCaptureService : Service() {
         val density = metrics.densityDpi
 
         val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
+        reader.setOnImageAvailableListener({ imgReader ->
+            val image = imgReader.acquireLatestImage() ?: return@setOnImageAvailableListener
+            try {
+                val plane = image.planes.firstOrNull() ?: return@setOnImageAvailableListener
+                val buffer: ByteBuffer = plane.buffer
+                val pixelStride = plane.pixelStride
+                val rowStride = plane.rowStride
+                val rowPadding = rowStride - pixelStride * image.width
+
+                val bmpWidth = image.width + (rowPadding / pixelStride).coerceAtLeast(0)
+                val tempBmp = Bitmap.createBitmap(bmpWidth, image.height, Bitmap.Config.ARGB_8888)
+                buffer.rewind()
+                tempBmp.copyPixelsFromBuffer(buffer)
+
+                val cropped = if (bmpWidth != image.width) {
+                    Bitmap.createBitmap(tempBmp, 0, 0, image.width, image.height).also {
+                        tempBmp.recycle()
+                    }
+                } else {
+                    tempBmp
+                }
+
+                synchronized(bitmapLock) {
+                    latestBitmap?.recycle()
+                    latestBitmap = cropped
+                }
+            } catch (_: Exception) {
+                // Kare işlenemedi ise önceki kareyi koru
+            } finally {
+                image.close()
+            }
+        }, null)
+
         val mgr = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         val projection = mgr.getMediaProjection(resultCode, data)
 
@@ -63,9 +98,6 @@ class ScreenCaptureService : Service() {
             stopSelf()
             return
         }
-
-        // Android 14+: sanal ekrandan önce geri çağrı kaydı zorunlu
-        projection.registerCallback(object : MediaProjection.Callback() {}, Handler(Looper.getMainLooper()))
 
         val display = projection.createVirtualDisplay(
             "VelmoriaScreenCapture",
@@ -83,32 +115,14 @@ class ScreenCaptureService : Service() {
         virtualDisplay = display
     }
 
-    // Ekran döndüğünde yakalama boyutunu güncelle
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        val display = virtualDisplay ?: return
-        val metrics = resources.displayMetrics
-        val reader = ImageReader.newInstance(metrics.widthPixels, metrics.heightPixels, PixelFormat.RGBA_8888, 2)
-        display.resize(metrics.widthPixels, metrics.heightPixels, metrics.densityDpi)
-        display.surface = reader.surface
-        imageReader?.close()
-        imageReader = reader
-    }
-
-    // Yeni kare yoksa null döner
-    fun acquireFrame(): Image? = imageReader?.acquireLatestImage()
-
-    fun samplePixel(image: Image, normX: Float, normY: Float): Int? {
-        val plane = image.planes.firstOrNull() ?: return null
-        val buffer = plane.buffer
-        val px = ((normX.coerceIn(0f, 1000f) / 1000f) * (image.width - 1)).toInt()
-        val py = ((normY.coerceIn(0f, 1000f) / 1000f) * (image.height - 1)).toInt()
-        val offset = py * plane.rowStride + px * plane.pixelStride
-        if (offset < 0 || offset + 2 >= buffer.limit()) return null
-        val r = buffer.get(offset).toInt() and 0xFF
-        val g = buffer.get(offset + 1).toInt() and 0xFF
-        val b = buffer.get(offset + 2).toInt() and 0xFF
-        return Color.rgb(r, g, b)
+    fun sampleNormalizedPixel(normX: Float, normY: Float): Int? {
+        synchronized(bitmapLock) {
+            val bmp = latestBitmap ?: return null
+            if (bmp.isRecycled) return null
+            val px = ((normX.coerceIn(0f, 1000f) / 1000f) * (bmp.width - 1)).toInt().coerceIn(0, bmp.width - 1)
+            val py = ((normY.coerceIn(0f, 1000f) / 1000f) * (bmp.height - 1)).toInt().coerceIn(0, bmp.height - 1)
+            return bmp.getPixel(px, py)
+        }
     }
 
     private fun releaseProjection() {
@@ -118,6 +132,10 @@ class ScreenCaptureService : Service() {
         mediaProjection = null
         imageReader?.close()
         imageReader = null
+        synchronized(bitmapLock) {
+            latestBitmap?.recycle()
+            latestBitmap = null
+        }
     }
 
     private fun startForegroundNotification() {

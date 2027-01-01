@@ -1,9 +1,7 @@
-VELMORIA AUTO FARM v1.3 - Android Studio Proje Taslağı
+VELMORIA AUTO FARM v1.4 - Android Studio Proje Taslağı
 
-v1.2 -> v1.3 Geliştirmeleri:
-- Çok noktalı can barı tahmini: Tek piksel yerine Can Barı Sol X ve Sağ X aralığında 9 noktadan örnekleme yaparak tahmini can yüzdesini (%) hesaplar.
-- Eşik ve acil durum pot mantığı: Belirlediğin Can Eşiği (%) altına inildiğinde en küçük pota basar; can kritik seviyeye düşerse pot bekleme süresini esnetir.
-- Uyarlanabilir aksiyon sıralaması: Pot basıldıktan hemen sonra yürüme tıklamasıyla çakışmayı azaltır, yürümeyi küçük kaydırmalarla tek noktaya takılmaktan korur ve can çok kritikken ultiyi geciktirir.
-- Canlı durum göstergesi: Yüzen menü üzerinde tahmini can yüzdesini ve son aksiyonu gösterir.
-
-Not: Bu yapı gerçek bir yapay zeka modeli yerine ekran rengi ve zamanlama kurallarıyla çalışan kural tabanlı bir otomasyondur.
+v1.3 -> v1.4 Düzeltmeleri:
+- Can ~%0 hatası giderildi: ImageReader kareleri OnImageAvailableListener ile önbelleklenen Bitmap üzerinden okunur; AcquireLatestImage boş döndüğünde %0 saymak yerine Can ? gösterir.
+- Can barı varsayılan koordinatları yatay (landscape) oyun ekranındaki can barına (438..562 X, 682 Y) göre güncellendi.
+- Yürüme artık tek dokunuş yerine sol joystick merkezinden dışa doğru sürükleme (drag) hareketi yapar ve açıları sırayla değiştirir.
+- Ulti butonu varsayılan konumu saldırı butonunun sol/üstündeki yetenek tuşuna (760 X, 560 Y) hizalandı.

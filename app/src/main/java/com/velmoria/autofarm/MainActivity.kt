@@ -24,7 +24,7 @@ class MainActivity : AppCompatActivity() {
                     putExtra("DATA", result.data)
                 }
                 startForegroundService(serviceIntent)
-                tvStatus.text = "Durum: Ekran analizi aktif (çok noktalı can barı tarama hazır)."
+                tvStatus.text = "Durum: Ekran analizi aktif (can barı okuma hazır)."
             } else {
                 tvStatus.text = "Durum: Ekran analizi izni verilmedi."
             }
@@ -84,30 +84,30 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val startX = (etHpStartX.text.toString().toFloatOrNull() ?: 120f).coerceIn(0f, 1000f)
-            val endX = (etHpEndX.text.toString().toFloatOrNull() ?: 320f).coerceIn(0f, 1000f)
+            val startX = (etHpStartX.text.toString().toFloatOrNull() ?: 438f).coerceIn(0f, 1000f)
+            val endX = (etHpEndX.text.toString().toFloatOrNull() ?: 562f).coerceIn(0f, 1000f)
 
             AutoTapService.config = FarmConfig(
-                attackX = (etAttackX.text.toString().toFloatOrNull() ?: 900f).coerceIn(0f, 1000f),
-                attackY = (etAttackY.text.toString().toFloatOrNull() ?: 800f).coerceIn(0f, 1000f),
-                attackIntervalMs = (etAttackInterval.text.toString().toLongOrNull() ?: 500L).coerceAtLeast(120L),
+                attackX = (etAttackX.text.toString().toFloatOrNull() ?: 910f).coerceIn(0f, 1000f),
+                attackY = (etAttackY.text.toString().toFloatOrNull() ?: 780f).coerceIn(0f, 1000f),
+                attackIntervalMs = (etAttackInterval.text.toString().toLongOrNull() ?: 450L).coerceAtLeast(150L),
 
-                walkX = (etWalkX.text.toString().toFloatOrNull() ?: 650f).coerceIn(0f, 1000f),
-                walkY = (etWalkY.text.toString().toFloatOrNull() ?: 550f).coerceIn(0f, 1000f),
-                walkIntervalMs = (etWalkInterval.text.toString().toLongOrNull() ?: 2500L).coerceAtLeast(300L),
+                walkX = (etWalkX.text.toString().toFloatOrNull() ?: 145f).coerceIn(0f, 1000f),
+                walkY = (etWalkY.text.toString().toFloatOrNull() ?: 760f).coerceIn(0f, 1000f),
+                walkIntervalMs = (etWalkInterval.text.toString().toLongOrNull() ?: 1600L).coerceAtLeast(400L),
 
-                ultiX = (etUltiX.text.toString().toFloatOrNull() ?: 780f).coerceIn(0f, 1000f),
-                ultiY = (etUltiY.text.toString().toFloatOrNull() ?: 720f).coerceIn(0f, 1000f),
-                ultiIntervalMs = (etUltiInterval.text.toString().toLongOrNull() ?: 5000L).coerceAtLeast(300L),
+                ultiX = (etUltiX.text.toString().toFloatOrNull() ?: 760f).coerceIn(0f, 1000f),
+                ultiY = (etUltiY.text.toString().toFloatOrNull() ?: 560f).coerceIn(0f, 1000f),
+                ultiIntervalMs = (etUltiInterval.text.toString().toLongOrNull() ?: 3500L).coerceAtLeast(500L),
 
-                smallPotX = (etSmallPotX.text.toString().toFloatOrNull() ?: 350f).coerceIn(0f, 1000f),
-                smallPotY = (etSmallPotY.text.toString().toFloatOrNull() ?: 920f).coerceIn(0f, 1000f),
-                potCooldownMs = (etPotCooldown.text.toString().toLongOrNull() ?: 2500L).coerceAtLeast(400L),
+                smallPotX = (etSmallPotX.text.toString().toFloatOrNull() ?: 430f).coerceIn(0f, 1000f),
+                smallPotY = (etSmallPotY.text.toString().toFloatOrNull() ?: 885f).coerceIn(0f, 1000f),
+                potCooldownMs = (etPotCooldown.text.toString().toLongOrNull() ?: 2200L).coerceAtLeast(600L),
 
                 hpBarStartX = minOf(startX, endX),
                 hpBarEndX = maxOf(startX, endX),
-                hpBarY = (etHpBarY.text.toString().toFloatOrNull() ?: 880f).coerceIn(0f, 1000f),
-                hpThresholdPct = (etHpThresholdPct.text.toString().toIntOrNull() ?: 55).coerceIn(5, 95)
+                hpBarY = (etHpBarY.text.toString().toFloatOrNull() ?: 682f).coerceIn(0f, 1000f),
+                hpThresholdPct = (etHpThresholdPct.text.toString().toIntOrNull() ?: 60).coerceIn(5, 95)
             )
 
             startService(Intent(this, FloatingControlService::class.java))
