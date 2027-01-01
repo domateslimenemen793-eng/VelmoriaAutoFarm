@@ -6,14 +6,18 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
+import android.media.Image
 import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 
@@ -60,6 +64,9 @@ class ScreenCaptureService : Service() {
             return
         }
 
+        // Android 14+: sanal ekrandan önce geri çağrı kaydı zorunlu
+        projection.registerCallback(object : MediaProjection.Callback() {}, Handler(Looper.getMainLooper()))
+
         val display = projection.createVirtualDisplay(
             "VelmoriaScreenCapture",
             width,
@@ -76,30 +83,32 @@ class ScreenCaptureService : Service() {
         virtualDisplay = display
     }
 
-    fun sampleNormalizedPixel(normX: Float, normY: Float): Int? {
-        val reader = imageReader ?: return null
-        val image = reader.acquireLatestImage() ?: return null
-        return try {
-            val plane = image.planes.firstOrNull() ?: return null
-            val buffer = plane.buffer
-            val pixelStride = plane.pixelStride
-            val rowStride = plane.rowStride
+    // Ekran döndüğünde yakalama boyutunu güncelle
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val display = virtualDisplay ?: return
+        val metrics = resources.displayMetrics
+        val reader = ImageReader.newInstance(metrics.widthPixels, metrics.heightPixels, PixelFormat.RGBA_8888, 2)
+        display.resize(metrics.widthPixels, metrics.heightPixels, metrics.densityDpi)
+        display.surface = reader.surface
+        imageReader?.close()
+        imageReader = reader
+    }
 
-            val px = ((normX.coerceIn(0f, 1000f) / 1000f) * (image.width - 1)).toInt()
-            val py = ((normY.coerceIn(0f, 1000f) / 1000f) * (image.height - 1)).toInt()
+    // Yeni kare yoksa null döner
+    fun acquireFrame(): Image? = imageReader?.acquireLatestImage()
 
-            val offset = py * rowStride + px * pixelStride
-            if (offset < 0 || offset + 2 >= buffer.limit()) return null
-
-            val r = buffer.get(offset).toInt() and 0xFF
-            val g = buffer.get(offset + 1).toInt() and 0xFF
-            val b = buffer.get(offset + 2).toInt() and 0xFF
-            Color.rgb(r, g, b)
-        } catch (_: Exception) {
-            null
-        } finally {
-            image.close()
-        }
+    fun samplePixel(image: Image, normX: Float, normY: Float): Int? {
+        val plane = image.planes.firstOrNull() ?: return null
+        val buffer = plane.buffer
+        val px = ((normX.coerceIn(0f, 1000f) / 1000f) * (image.width - 1)).toInt()
+        val py = ((normY.coerceIn(0f, 1000f) / 1000f) * (image.height - 1)).toInt()
+        val offset = py * plane.rowStride + px * plane.pixelStride
+        if (offset < 0 || offset + 2 >= buffer.limit()) return null
+        val r = buffer.get(offset).toInt() and 0xFF
+        val g = buffer.get(offset + 1).toInt() and 0xFF
+        val b = buffer.get(offset + 2).toInt() and 0xFF
+        return Color.rgb(r, g, b)
     }
 
     private fun releaseProjection() {

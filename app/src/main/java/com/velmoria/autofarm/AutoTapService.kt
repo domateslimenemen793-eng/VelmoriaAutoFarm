@@ -133,6 +133,8 @@ class AutoTapService : AccessibilityService() {
         val captureService = ScreenCaptureService.instance ?: return null
         val sampleCount = 9
         if (cfg.hpBarEndX <= cfg.hpBarStartX) return null
+        // Tüm noktalar aynı kareden okunur; ekran değişmediyse son değer geçerlidir
+        val frame = captureService.acquireFrame() ?: return lastEstimatedHpPct
 
         var activeSamples = 0
         var validSamples = 0
@@ -140,7 +142,7 @@ class AutoTapService : AccessibilityService() {
         for (i in 0 until sampleCount) {
             val frac = i.toFloat() / (sampleCount - 1).toFloat()
             val sx = cfg.hpBarStartX + (cfg.hpBarEndX - cfg.hpBarStartX) * frac
-            val pixel = captureService.sampleNormalizedPixel(sx, cfg.hpBarY) ?: continue
+            val pixel = captureService.samplePixel(frame, sx, cfg.hpBarY) ?: continue
             validSamples++
 
             val r = Color.red(pixel)
@@ -154,6 +156,7 @@ class AutoTapService : AccessibilityService() {
             }
         }
 
+        frame.close()
         if (validSamples == 0) return null
         return ((activeSamples.toFloat() / validSamples.toFloat()) * 100f).roundToInt().coerceIn(0, 100)
     }
@@ -167,6 +170,7 @@ class AutoTapService : AccessibilityService() {
         lastUltiMs = 0L
         lastPotMs = 0L
         walkStepIndex = 0
+        lastEstimatedHpPct = null
         statusNote = "Başladı"
         handler.post(loopRunnable)
     }
