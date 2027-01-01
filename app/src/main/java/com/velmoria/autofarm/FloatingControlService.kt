@@ -11,20 +11,24 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 
 class FloatingControlService : Service() {
 
     private var windowManager: WindowManager? = null
-    private var floatingView: LinearLayout? = null
+    private var floatingRoot: LinearLayout? = null
     private val uiHandler = Handler(Looper.getMainLooper())
     private var tvInfo: TextView? = null
+    private var btnWalkView: Button? = null
 
     private val infoUpdater = object : Runnable {
         override fun run() {
             val svc = AutoTapService.instance
             tvInfo?.text = svc?.statusNote ?: "Hazır"
+            val walkOn = AutoTapService.config.walkEnabled
+            btnWalkView?.text = if (walkOn) "YÜRÜ: AÇIK" else "YÜRÜ: KAPALI"
             uiHandler.postDelayed(this, 400L)
         }
     }
@@ -40,6 +44,8 @@ class FloatingControlService : Service() {
             WindowManager.LayoutParams.TYPE_PHONE
         }
 
+        val maxPanelWidth = (resources.displayMetrics.widthPixels * 0.80f).toInt().coerceAtLeast(360)
+
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -48,17 +54,37 @@ class FloatingControlService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = 40
+            x = 24
             y = 180
         }
 
-        val container = LinearLayout(this).apply {
+        val outerBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setBackgroundColor(Color.parseColor("#DD000000"))
-            setPadding(14, 10, 14, 10)
+            setBackgroundColor(Color.parseColor("#E0000000"))
+            setPadding(10, 6, 10, 6)
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        val scrollArea = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                1f
+            ).apply {
+                width = (maxPanelWidth - 110).coerceAtLeast(220)
+            }
+        }
+
+        val innerContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
         }
 
         val btnToggle = Button(this).apply {
+            minWidth = 0
+            minimumWidth = 0
+            setPadding(18, 6, 18, 6)
             text = if (AutoTapService.instance?.isRunning == true) "DURDUR" else "BAŞLAT"
             setOnClickListener {
                 val service = AutoTapService.instance
@@ -77,6 +103,9 @@ class FloatingControlService : Service() {
         }
 
         val btnWalk = Button(this).apply {
+            minWidth = 0
+            minimumWidth = 0
+            setPadding(16, 6, 16, 6)
             text = if (AutoTapService.config.walkEnabled) "YÜRÜ: AÇIK" else "YÜRÜ: KAPALI"
             setOnClickListener {
                 val next = !AutoTapService.config.walkEnabled
@@ -86,15 +115,26 @@ class FloatingControlService : Service() {
                 text = if (next) "YÜRÜ: AÇIK" else "YÜRÜ: KAPALI"
             }
         }
+        btnWalkView = btnWalk
 
         val infoView = TextView(this).apply {
             text = "Hazır"
             setTextColor(Color.WHITE)
             setPadding(10, 0, 10, 0)
+            maxLines = 1
         }
         tvInfo = infoView
 
+        innerContainer.addView(btnToggle)
+        innerContainer.addView(btnWalk)
+        innerContainer.addView(infoView)
+        scrollArea.addView(innerContainer)
+
+        // X butonu ScrollView dışında sabit sağ kenarda yer alır; asla kaybolmaz
         val btnClose = Button(this).apply {
+            minWidth = 0
+            minimumWidth = 0
+            setPadding(18, 6, 18, 6)
             text = "X"
             setOnClickListener {
                 AutoTapService.instance?.stopLoop()
@@ -102,14 +142,12 @@ class FloatingControlService : Service() {
             }
         }
 
-        container.addView(btnToggle)
-        container.addView(btnWalk)
-        container.addView(infoView)
-        container.addView(btnClose)
+        outerBar.addView(scrollArea)
+        outerBar.addView(btnClose)
 
-        if (floatingView == null) {
-            windowManager?.addView(container, params)
-            floatingView = container
+        if (floatingRoot == null) {
+            windowManager?.addView(outerBar, params)
+            floatingRoot = outerBar
             uiHandler.post(infoUpdater)
         }
     }
@@ -117,13 +155,14 @@ class FloatingControlService : Service() {
     override fun onDestroy() {
         uiHandler.removeCallbacks(infoUpdater)
         tvInfo = null
-        floatingView?.let {
+        btnWalkView = null
+        floatingRoot?.let {
             try {
                 windowManager?.removeView(it)
             } catch (_: Exception) {
             }
         }
-        floatingView = null
+        floatingRoot = null
         super.onDestroy()
     }
 

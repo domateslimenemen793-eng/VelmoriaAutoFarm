@@ -11,8 +11,8 @@ android {
         applicationId = "com.velmoria.autofarm"
         minSdk = 24
         targetSdk = 34
-        versionCode = 9
-        versionName = "1.8-Velmoria"
+        versionCode = 12
+        versionName = "1.11-Velmoria"
     }
 
     compileOptions {

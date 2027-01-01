@@ -1,6 +1,7 @@
 package com.velmoria.autofarm
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
@@ -20,6 +21,7 @@ import androidx.appcompat.widget.SwitchCompat
 class MainActivity : AppCompatActivity() {
 
     private lateinit var tvStatus: TextView
+    private val prefs by lazy { getSharedPreferences("velmoria_farm_prefs", Context.MODE_PRIVATE) }
 
     private val screenCaptureLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -29,7 +31,7 @@ class MainActivity : AppCompatActivity() {
                     putExtra("DATA", result.data)
                 }
                 startForegroundService(serviceIntent)
-                tvStatus.text = "Durum: Ekran analizi aktif (can barı ve giriş butonu algılama hazır)."
+                tvStatus.text = "Durum: Ekran analizi aktif."
             } else {
                 tvStatus.text = "Durum: Ekran analizi izni verilmedi."
             }
@@ -45,6 +47,11 @@ class MainActivity : AppCompatActivity() {
         val etWalkY = findViewById<EditText>(R.id.etWalkY)
         val etWalkInterval = findViewById<EditText>(R.id.etWalkInterval)
 
+        val swTargetCheckEnabled = findViewById<SwitchCompat>(R.id.swTargetCheckEnabled)
+        val etMobX = findViewById<EditText>(R.id.etMobX)
+        val etMobY = findViewById<EditText>(R.id.etMobY)
+        val etMobMode = findViewById<EditText>(R.id.etMobMode)
+
         val swEnterCaveEnabled = findViewById<SwitchCompat>(R.id.swEnterCaveEnabled)
         val etEnterX = findViewById<EditText>(R.id.etEnterX)
         val etEnterY = findViewById<EditText>(R.id.etEnterY)
@@ -54,6 +61,7 @@ class MainActivity : AppCompatActivity() {
         val etAttackY = findViewById<EditText>(R.id.etAttackY)
         val etAttackInterval = findViewById<EditText>(R.id.etAttackInterval)
 
+        val swUltiEnabled = findViewById<SwitchCompat>(R.id.swUltiEnabled)
         val etUltiX = findViewById<EditText>(R.id.etUltiX)
         val etUltiY = findViewById<EditText>(R.id.etUltiY)
         val etUltiInterval = findViewById<EditText>(R.id.etUltiInterval)
@@ -72,11 +80,51 @@ class MainActivity : AppCompatActivity() {
         val placeNames = TargetPlace.entries.map { it.displayName }
         spTargetPlace.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, placeNames)
 
-        val initialIndex = TargetPlace.entries.indexOf(AutoTapService.config.targetPlace).coerceAtLeast(0)
-        spTargetPlace.setSelection(initialIndex)
+        // Kayıtlı ayarları geri yükle
+        val savedCfg = loadConfigFromPrefs()
+        AutoTapService.config = savedCfg
 
+        swWalkEnabled.isChecked = savedCfg.walkEnabled
+        spTargetPlace.setSelection(TargetPlace.entries.indexOf(savedCfg.targetPlace).coerceAtLeast(0))
+        etWalkX.setText(savedCfg.walkX.toInt().toString())
+        etWalkY.setText(savedCfg.walkY.toInt().toString())
+        etWalkInterval.setText(savedCfg.walkIntervalMs.toString())
+
+        swTargetCheckEnabled.isChecked = savedCfg.mobCheckEnabled
+        etMobX.setText(savedCfg.mobSampleX.toInt().toString())
+        etMobY.setText(savedCfg.mobSampleY.toInt().toString())
+        etMobMode.setText(savedCfg.mobMode.toString())
+
+        swEnterCaveEnabled.isChecked = savedCfg.enterCaveEnabled
+        etEnterX.setText(savedCfg.enterCaveX.toInt().toString())
+        etEnterY.setText(savedCfg.enterCaveY.toInt().toString())
+        etEnterCooldown.setText(savedCfg.enterCaveCooldownMs.toString())
+
+        etAttackX.setText(savedCfg.attackX.toInt().toString())
+        etAttackY.setText(savedCfg.attackY.toInt().toString())
+        etAttackInterval.setText(savedCfg.attackIntervalMs.toString())
+
+        swUltiEnabled.isChecked = savedCfg.ultiEnabled
+        etUltiX.setText(savedCfg.ultiX.toInt().toString())
+        etUltiY.setText(savedCfg.ultiY.toInt().toString())
+        etUltiInterval.setText(savedCfg.ultiIntervalMs.toString())
+
+        etSmallPotX.setText(savedCfg.smallPotX.toInt().toString())
+        etSmallPotY.setText(savedCfg.smallPotY.toInt().toString())
+        etPotCooldown.setText(savedCfg.potCooldownMs.toString())
+
+        etHpStartX.setText(savedCfg.hpBarStartX.toInt().toString())
+        etHpEndX.setText(savedCfg.hpBarEndX.toInt().toString())
+        etHpBarY.setText(savedCfg.hpBarY.toInt().toString())
+        etHpThresholdPct.setText(savedCfg.hpThresholdPct.toString())
+
+        var firstSpinnerTrigger = true
         spTargetPlace.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (firstSpinnerTrigger) {
+                    firstSpinnerTrigger = false
+                    return
+                }
                 val selected = TargetPlace.entries.getOrElse(position) { TargetPlace.THE_KEEPERS }
                 if (selected != TargetPlace.CUSTOM) {
                     etWalkInterval.setText(selected.defaultIntervalMs.toString())
@@ -119,12 +167,17 @@ class MainActivity : AppCompatActivity() {
                 TargetPlace.THE_KEEPERS
             }
 
-            AutoTapService.config = FarmConfig(
+            val cfg = FarmConfig(
                 walkEnabled = swWalkEnabled.isChecked,
                 targetPlace = selectedPlace,
                 walkX = (etWalkX.text.toString().toFloatOrNull() ?: 145f).coerceIn(0f, 1000f),
                 walkY = (etWalkY.text.toString().toFloatOrNull() ?: 760f).coerceIn(0f, 1000f),
                 walkIntervalMs = (etWalkInterval.text.toString().toLongOrNull() ?: selectedPlace.defaultIntervalMs).coerceAtLeast(600L),
+
+                mobCheckEnabled = swTargetCheckEnabled.isChecked,
+                mobSampleX = (etMobX.text.toString().toFloatOrNull() ?: 500f).coerceIn(0f, 1000f),
+                mobSampleY = (etMobY.text.toString().toFloatOrNull() ?: 220f).coerceIn(0f, 1000f),
+                mobMode = (etMobMode.text.toString().toIntOrNull() ?: 0).coerceIn(0, 1),
 
                 enterCaveEnabled = swEnterCaveEnabled.isChecked,
                 enterCaveX = (etEnterX.text.toString().toFloatOrNull() ?: 820f).coerceIn(0f, 1000f),
@@ -133,11 +186,12 @@ class MainActivity : AppCompatActivity() {
 
                 attackX = (etAttackX.text.toString().toFloatOrNull() ?: 910f).coerceIn(0f, 1000f),
                 attackY = (etAttackY.text.toString().toFloatOrNull() ?: 780f).coerceIn(0f, 1000f),
-                attackIntervalMs = (etAttackInterval.text.toString().toLongOrNull() ?: 450L).coerceAtLeast(180L),
+                attackIntervalMs = (etAttackInterval.text.toString().toLongOrNull() ?: 500L).coerceAtLeast(220L),
 
+                ultiEnabled = swUltiEnabled.isChecked,
                 ultiX = (etUltiX.text.toString().toFloatOrNull() ?: 760f).coerceIn(0f, 1000f),
                 ultiY = (etUltiY.text.toString().toFloatOrNull() ?: 560f).coerceIn(0f, 1000f),
-                ultiIntervalMs = (etUltiInterval.text.toString().toLongOrNull() ?: 3200L).coerceAtLeast(600L),
+                ultiIntervalMs = (etUltiInterval.text.toString().toLongOrNull() ?: 3500L).coerceAtLeast(700L),
 
                 smallPotX = (etSmallPotX.text.toString().toFloatOrNull() ?: 430f).coerceIn(0f, 1000f),
                 smallPotY = (etSmallPotY.text.toString().toFloatOrNull() ?: 885f).coerceIn(0f, 1000f),
@@ -149,8 +203,10 @@ class MainActivity : AppCompatActivity() {
                 hpThresholdPct = (etHpThresholdPct.text.toString().toIntOrNull() ?: 65).coerceIn(5, 95)
             )
 
+            saveConfigToPrefs(cfg)
+            AutoTapService.config = cfg
             startService(Intent(this, FloatingControlService::class.java))
-            tvStatus.text = "Durum: Yüzen menü açıldı. Hedef yer: ${selectedPlace.displayName}"
+            tvStatus.text = "Durum: Ayarlar kaydedildi ve yüzen menü açıldı. Bölge: ${selectedPlace.displayName}"
         }
 
         findViewById<Button>(R.id.btnHideMenu).setOnClickListener {
@@ -159,5 +215,71 @@ class MainActivity : AppCompatActivity() {
             stopService(Intent(this, ScreenCaptureService::class.java))
             tvStatus.text = "Durum: Durduruldu."
         }
+    }
+
+    private fun saveConfigToPrefs(cfg: FarmConfig) {
+        prefs.edit()
+            .putBoolean("walkEnabled", cfg.walkEnabled)
+            .putString("targetPlace", cfg.targetPlace.name)
+            .putFloat("walkX", cfg.walkX)
+            .putFloat("walkY", cfg.walkY)
+            .putLong("walkIntervalMs", cfg.walkIntervalMs)
+            .putBoolean("mobCheckEnabled", cfg.mobCheckEnabled)
+            .putFloat("mobSampleX", cfg.mobSampleX)
+            .putFloat("mobSampleY", cfg.mobSampleY)
+            .putInt("mobMode", cfg.mobMode)
+            .putBoolean("enterCaveEnabled", cfg.enterCaveEnabled)
+            .putFloat("enterCaveX", cfg.enterCaveX)
+            .putFloat("enterCaveY", cfg.enterCaveY)
+            .putLong("enterCaveCooldownMs", cfg.enterCaveCooldownMs)
+            .putFloat("attackX", cfg.attackX)
+            .putFloat("attackY", cfg.attackY)
+            .putLong("attackIntervalMs", cfg.attackIntervalMs)
+            .putBoolean("ultiEnabled", cfg.ultiEnabled)
+            .putFloat("ultiX", cfg.ultiX)
+            .putFloat("ultiY", cfg.ultiY)
+            .putLong("ultiIntervalMs", cfg.ultiIntervalMs)
+            .putFloat("smallPotX", cfg.smallPotX)
+            .putFloat("smallPotY", cfg.smallPotY)
+            .putLong("potCooldownMs", cfg.potCooldownMs)
+            .putFloat("hpBarStartX", cfg.hpBarStartX)
+            .putFloat("hpBarEndX", cfg.hpBarEndX)
+            .putFloat("hpBarY", cfg.hpBarY)
+            .putInt("hpThresholdPct", cfg.hpThresholdPct)
+            .apply()
+    }
+
+    private fun loadConfigFromPrefs(): FarmConfig {
+        val placeName = prefs.getString("targetPlace", TargetPlace.THE_KEEPERS.name)
+        val place = TargetPlace.entries.firstOrNull { it.name == placeName } ?: TargetPlace.THE_KEEPERS
+        return FarmConfig(
+            walkEnabled = prefs.getBoolean("walkEnabled", true),
+            targetPlace = place,
+            walkX = prefs.getFloat("walkX", 145f).coerceIn(0f, 1000f),
+            walkY = prefs.getFloat("walkY", 760f).coerceIn(0f, 1000f),
+            walkIntervalMs = prefs.getLong("walkIntervalMs", place.defaultIntervalMs).coerceAtLeast(600L),
+            mobCheckEnabled = prefs.getBoolean("mobCheckEnabled", false),
+            mobSampleX = prefs.getFloat("mobSampleX", 500f).coerceIn(0f, 1000f),
+            mobSampleY = prefs.getFloat("mobSampleY", 220f).coerceIn(0f, 1000f),
+            mobMode = prefs.getInt("mobMode", 0).coerceIn(0, 1),
+            enterCaveEnabled = prefs.getBoolean("enterCaveEnabled", true),
+            enterCaveX = prefs.getFloat("enterCaveX", 820f).coerceIn(0f, 1000f),
+            enterCaveY = prefs.getFloat("enterCaveY", 650f).coerceIn(0f, 1000f),
+            enterCaveCooldownMs = prefs.getLong("enterCaveCooldownMs", 2500L).coerceAtLeast(800L),
+            attackX = prefs.getFloat("attackX", 910f).coerceIn(0f, 1000f),
+            attackY = prefs.getFloat("attackY", 780f).coerceIn(0f, 1000f),
+            attackIntervalMs = prefs.getLong("attackIntervalMs", 500L).coerceAtLeast(220L),
+            ultiEnabled = prefs.getBoolean("ultiEnabled", true),
+            ultiX = prefs.getFloat("ultiX", 760f).coerceIn(0f, 1000f),
+            ultiY = prefs.getFloat("ultiY", 560f).coerceIn(0f, 1000f),
+            ultiIntervalMs = prefs.getLong("ultiIntervalMs", 3500L).coerceAtLeast(700L),
+            smallPotX = prefs.getFloat("smallPotX", 430f).coerceIn(0f, 1000f),
+            smallPotY = prefs.getFloat("smallPotY", 885f).coerceIn(0f, 1000f),
+            potCooldownMs = prefs.getLong("potCooldownMs", 1800L).coerceAtLeast(600L),
+            hpBarStartX = prefs.getFloat("hpBarStartX", 438f).coerceIn(0f, 1000f),
+            hpBarEndX = prefs.getFloat("hpBarEndX", 562f).coerceIn(0f, 1000f),
+            hpBarY = prefs.getFloat("hpBarY", 682f).coerceIn(0f, 1000f),
+            hpThresholdPct = prefs.getInt("hpThresholdPct", 65).coerceIn(5, 95)
+        )
     }
 }

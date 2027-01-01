@@ -30,11 +30,26 @@ enum class TargetPlace(
     ),
     MURKMIRE(
         displayName = "Murkmire",
+        defaultIntervalMs = 1500L,
+        anglesDeg = listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)
+    ),
+    SUNKEN_RUINS(
+        displayName = "Sunken Ruins",
+        defaultIntervalMs = 1550L,
+        anglesDeg = listOf(0.0, 90.0, 180.0, -90.0)
+    ),
+    ASHEN_WASTES(
+        displayName = "Ashen Wastes",
         defaultIntervalMs = 1450L,
-        anglesDeg = listOf(0.0, 90.0, 180.0, -90.0, 45.0, 135.0)
+        anglesDeg = listOf(-45.0, 45.0, 135.0, 225.0)
+    ),
+    SHADOW_HOLLOW(
+        displayName = "Shadow Hollow",
+        defaultIntervalMs = 1650L,
+        anglesDeg = listOf(90.0, 135.0, 180.0, 45.0, 0.0)
     ),
     CUSTOM(
-        displayName = "Özel Bölge (8 Yön)",
+        displayName = "Özel Desen (8 Yön)",
         defaultIntervalMs = 1500L,
         anglesDeg = listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)
     )
@@ -47,6 +62,11 @@ data class FarmConfig(
     val walkY: Float = 760f,
     val walkIntervalMs: Long = 1500L,
 
+    val mobCheckEnabled: Boolean = false,
+    val mobSampleX: Float = 500f,
+    val mobSampleY: Float = 220f,
+    val mobMode: Int = 0,
+
     val enterCaveEnabled: Boolean = true,
     val enterCaveX: Float = 820f,
     val enterCaveY: Float = 650f,
@@ -54,11 +74,12 @@ data class FarmConfig(
 
     val attackX: Float = 910f,
     val attackY: Float = 780f,
-    val attackIntervalMs: Long = 450L,
+    val attackIntervalMs: Long = 500L,
 
+    val ultiEnabled: Boolean = true,
     val ultiX: Float = 760f,
     val ultiY: Float = 560f,
-    val ultiIntervalMs: Long = 3200L,
+    val ultiIntervalMs: Long = 3500L,
 
     val smallPotX: Float = 430f,
     val smallPotY: Float = 885f,
@@ -84,8 +105,10 @@ class AutoTapService : AccessibilityService() {
     private var lastUltiMs = 0L
     private var lastPotMs = 0L
     private var lastEnterMs = 0L
-    private var actionBusyUntilMs = 0L
+    private var busyUntilMs = 0L
     private var walkStepIndex = 0
+    private var ultiCount = 0
+    private var potCount = 0
     private var lastEnterAvgColor: Int? = null
     private val hpHistory = ArrayDeque<Int>(3)
 
@@ -121,13 +144,12 @@ class AutoTapService : AccessibilityService() {
             val hpPct = updateSmoothedHp(rawHpPct)
             val hpLabel = if (hpPct != null) "Can %$hpPct" else "Can ?"
 
-            if (now < actionBusyUntilMs) {
-                statusNote = if (cfg.walkEnabled) "$hpLabel · ${cfg.targetPlace.displayName}" else "$hpLabel · Yürü Kapalı"
+            if (now < busyUntilMs) {
                 handler.postDelayed(this, 100L)
                 return
             }
 
-            // 1. Öncelik: Can azalınca en küçük pot
+            // 1. Can azalınca en küçük pot
             val effectivePotCooldown = if (hpPct != null && hpPct < (cfg.hpThresholdPct / 2)) {
                 (cfg.potCooldownMs * 0.75).toLong().coerceAtLeast(600L)
             } else {
@@ -135,45 +157,58 @@ class AutoTapService : AccessibilityService() {
             }
 
             if (hpPct != null && hpPct <= cfg.hpThresholdPct && (now - lastPotMs >= effectivePotCooldown)) {
-                tap((cfg.smallPotX / 1000f) * width, (cfg.smallPotY / 1000f) * height)
+                val ok = tap((cfg.smallPotX / 1000f) * width, (cfg.smallPotY / 1000f) * height)
                 lastPotMs = now
-                actionBusyUntilMs = now + 150L
-                statusNote = "Küçük Pot (%$hpPct)"
+                busyUntilMs = now + 180L
+                if (ok) potCount++
+                statusNote = if (ok) "Pot #$potCount (%$hpPct)" else "Pot hatası"
                 handler.postDelayed(this, 120L)
                 return
             }
 
-            // 2. Öncelik: Mağara / Zindan / Giriş butonu algılama ve tıklama
+            // 2. Mağara / Giriş butonu algılama
             if (cfg.enterCaveEnabled && (now - lastEnterMs >= cfg.enterCaveCooldownMs) && isEnterButtonVisible(cfg)) {
-                tap((cfg.enterCaveX / 1000f) * width, (cfg.enterCaveY / 1000f) * height)
+                val ok = tap((cfg.enterCaveX / 1000f) * width, (cfg.enterCaveY / 1000f) * height)
                 lastEnterMs = now
-                actionBusyUntilMs = now + 220L
-                statusNote = "Giriş basıldı (${cfg.targetPlace.displayName})"
+                busyUntilMs = now + 240L
+                statusNote = if (ok) "Giriş tıklandı" else "Giriş hatası"
                 handler.postDelayed(this, 140L)
                 return
             }
 
-            // 3. Öncelik: Ulti / Yetenek
-            if (now - lastUltiMs >= cfg.ultiIntervalMs) {
-                tap((cfg.ultiX / 1000f) * width, (cfg.ultiY / 1000f) * height)
+            // Yaratık/hedef kontrolü
+            val targetPresent = if (!cfg.mobCheckEnabled || cfg.mobMode == 0) {
+                true
+            } else {
+                isTargetIndicatorPresent(cfg)
+            }
+
+            // 3. Ulti / Yetenek butonu
+            if (cfg.ultiEnabled && targetPresent && (now - lastUltiMs >= cfg.ultiIntervalMs)) {
+                val dispatched = tap((cfg.ultiX / 1000f) * width, (cfg.ultiY / 1000f) * height)
                 lastUltiMs = now
-                actionBusyUntilMs = now + 160L
-                statusNote = "$hpLabel · Ulti"
+                busyUntilMs = now + 220L
+                if (dispatched) ultiCount++
+                statusNote = if (dispatched) "$hpLabel · Ulti #$ultiCount" else "$hpLabel · Ulti İzin?"
                 handler.postDelayed(this, 120L)
                 return
             }
 
-            // 4. Öncelik: Saldırı
-            if (now - lastAttackMs >= cfg.attackIntervalMs) {
-                tap((cfg.attackX / 1000f) * width, (cfg.attackY / 1000f) * height)
+            // 4. Saldırı butonu
+            if (targetPresent && (now - lastAttackMs >= cfg.attackIntervalMs)) {
+                val dispatched = tap((cfg.attackX / 1000f) * width, (cfg.attackY / 1000f) * height)
                 lastAttackMs = now
-                actionBusyUntilMs = now + 120L
-                statusNote = if (cfg.walkEnabled) "$hpLabel · ${cfg.targetPlace.displayName}" else "$hpLabel · Yürü Kapalı"
+                busyUntilMs = now + 180L
+                statusNote = if (dispatched) {
+                    if (cfg.walkEnabled) "$hpLabel · ${cfg.targetPlace.displayName}" else "$hpLabel · Yürü Kapalı"
+                } else {
+                    "$hpLabel · Dokunma İzin?"
+                }
                 handler.postDelayed(this, 120L)
                 return
             }
 
-            // 5. Öncelik: Seçilen bölgeye göre oto yürüme (yalnızca yürümeyi aç/kapa anahtarı açıksa)
+            // 5. Oto Yürüme (yalnızca anahtar açıksa)
             if (cfg.walkEnabled && (now - lastWalkMs >= cfg.walkIntervalMs)) {
                 val angles = cfg.targetPlace.anglesDeg
                 val angleDeg = angles[walkStepIndex % angles.size]
@@ -186,11 +221,11 @@ class AutoTapService : AccessibilityService() {
                 val endX = ((cfg.walkX + (cos(rad) * radiusNorm).toFloat()).coerceIn(0f, 1000f) / 1000f) * width
                 val endY = ((cfg.walkY + (sin(rad) * radiusNorm).toFloat()).coerceIn(0f, 1000f) / 1000f) * height
 
-                val durationMs = 580L
-                dragJoystick(startX, startY, endX, endY, durationMs)
+                val durationMs = 560L
+                val dispatched = dragJoystick(startX, startY, endX, endY, durationMs)
                 lastWalkMs = now
-                actionBusyUntilMs = now + durationMs + 80L
-                statusNote = "$hpLabel · ${cfg.targetPlace.displayName}"
+                busyUntilMs = now + durationMs + 120L
+                statusNote = if (dispatched) "$hpLabel · ${cfg.targetPlace.displayName}" else "$hpLabel · Sürükleme İzin?"
             } else {
                 statusNote = if (cfg.walkEnabled) "$hpLabel · ${cfg.targetPlace.displayName}" else "$hpLabel · Yürü Kapalı"
             }
@@ -199,10 +234,22 @@ class AutoTapService : AccessibilityService() {
         }
     }
 
+    private fun isTargetIndicatorPresent(cfg: FarmConfig): Boolean {
+        val captureService = ScreenCaptureService.instance ?: return true
+        val avgPixel = captureService.sampleAverageNormalizedColor(cfg.mobSampleX, cfg.mobSampleY) ?: return true
+        val r = Color.red(avgPixel)
+        val g = Color.green(avgPixel)
+        val b = Color.blue(avgPixel)
+        val brightness = (r + g + b) / 3
+        val hasWarmOrAlertTint = (r >= 130 && g <= 115 && b <= 115) ||
+            (r >= 165 && g >= 110 && b <= 90) ||
+            (r >= 145 && b >= 145 && g <= 105)
+        return brightness >= 75 && hasWarmOrAlertTint
+    }
+
     private fun updateSmoothedHp(rawHpPct: Int?): Int? {
         if (rawHpPct == null) {
-            hpHistory.clear()
-            return null
+            return if (hpHistory.isNotEmpty()) hpHistory.average().roundToInt() else null
         }
         if (hpHistory.size >= 3) {
             hpHistory.removeFirst()
@@ -256,8 +303,7 @@ class AutoTapService : AccessibilityService() {
             }
         }
 
-        // Hiç kırmızı yoksa can barı görünmüyor demektir (%0 sayma)
-        if (validSamples < (sampleCount / 2) || activeSamples == 0) return null
+        if (validSamples < (sampleCount / 2)) return null
         return ((activeSamples.toFloat() / validSamples.toFloat()) * 100f).roundToInt().coerceIn(0, 100)
     }
 
@@ -270,8 +316,10 @@ class AutoTapService : AccessibilityService() {
         lastUltiMs = 0L
         lastPotMs = 0L
         lastEnterMs = 0L
-        actionBusyUntilMs = 0L
+        busyUntilMs = 0L
         walkStepIndex = 0
+        ultiCount = 0
+        potCount = 0
         lastEnterAvgColor = null
         hpHistory.clear()
         statusNote = "Başladı · ${config.targetPlace.displayName}"
@@ -281,25 +329,33 @@ class AutoTapService : AccessibilityService() {
     fun stopLoop() {
         isRunning = false
         handler.removeCallbacks(loopRunnable)
-        actionBusyUntilMs = 0L
+        busyUntilMs = 0L
         statusNote = "Durduruldu"
     }
 
-    private fun tap(x: Float, y: Float) {
-        val path = Path().apply { moveTo(x, y) }
-        val stroke = GestureDescription.StrokeDescription(path, 0L, 65L)
-        val gesture = GestureDescription.Builder().addStroke(stroke).build()
-        dispatchGesture(gesture, null, null)
+    private fun tap(x: Float, y: Float): Boolean {
+        return try {
+            val path = Path().apply { moveTo(x, y) }
+            val stroke = GestureDescription.StrokeDescription(path, 0L, 70L)
+            val gesture = GestureDescription.Builder().addStroke(stroke).build()
+            dispatchGesture(gesture, null, null)
+        } catch (_: Exception) {
+            false
+        }
     }
 
-    private fun dragJoystick(startX: Float, startY: Float, endX: Float, endY: Float, durationMs: Long) {
-        val path = Path().apply {
-            moveTo(startX, startY)
-            lineTo(endX, endY)
+    private fun dragJoystick(startX: Float, startY: Float, endX: Float, endY: Float, durationMs: Long): Boolean {
+        return try {
+            val path = Path().apply {
+                moveTo(startX, startY)
+                lineTo(endX, endY)
+            }
+            val stroke = GestureDescription.StrokeDescription(path, 0L, durationMs)
+            val gesture = GestureDescription.Builder().addStroke(stroke).build()
+            dispatchGesture(gesture, null, null)
+        } catch (_: Exception) {
+            false
         }
-        val stroke = GestureDescription.StrokeDescription(path, 0L, durationMs)
-        val gesture = GestureDescription.Builder().addStroke(stroke).build()
-        dispatchGesture(gesture, null, null)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}

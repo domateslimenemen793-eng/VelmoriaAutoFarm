@@ -1,6 +1,8 @@
-LAND OF VELMORIA AUTO FARM v1.8 - Android Studio Proje Taslağı
+LAND OF VELMORIA FARM v1.11 - Android Studio Proje Taslağı
 
-Yenilikler:
-- Hedef yer seçimi artık isimlerle yapılıyor: The Keepers, Graveyard, Murkmire ve Özel Bölge (8 Yön).
-- Seçilen bölgeye göre varsayılan adım aralığı ve joystick yön dizilimi uygulanır; yürümeyi aç/kapa anahtarıyla istediğiniz an durdurabilirsiniz.
-- Kural tabanlı otomasyon: Can barı yüzdesi eşik altına inince en küçük pota basar, giriş butonu görününce tıklar, saldırı ve ulti döngülerini çakışmadan sürdürür.
+v1.10 -> v1.11 Geliştirmeleri ve Test Notları:
+- Ayar Kalıcılığı (SharedPreferences): Tüm koordinatlar, aralıklar, seçilen bölge profili ve anahtarlar kaydedilir ve uygulama açılışında otomatik yüklenir.
+- Yüzen Menü X Butonu Sabitlemesi: X kapatma düğmesi HorizontalScrollView dışına taşındı; menüde kaydırma olsa bile her zaman sağ kenarda görünür kalır.
+- Canlı Sayaçlar: Ulti (#1, #2...) ve Pot (#1, #2...) gerçek dispatchGesture dönüşüne göre sayılır.
+- Geliştirilmiş Hedef Algılama: Sıcak/uyarı renklerinin yanında mor/magenta tonlu hedef göstergelerini de kontrol eder.
+- Otomatik Statik Testler: XML doğrulaması, R.id eşleşme testi, Manifest sınıf doğrulaması ve parantez dengesi kontrolleri geçti.

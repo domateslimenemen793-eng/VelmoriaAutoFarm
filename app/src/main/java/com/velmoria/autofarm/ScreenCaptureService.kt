@@ -6,7 +6,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -16,8 +15,6 @@ import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import java.nio.ByteBuffer
@@ -31,52 +28,6 @@ class ScreenCaptureService : Service() {
     @Volatile
     private var latestBitmap: Bitmap? = null
     private val bitmapLock = Any()
-
-    private val frameListener = ImageReader.OnImageAvailableListener { imgReader ->
-            val image = imgReader.acquireLatestImage() ?: return@OnImageAvailableListener
-            try {
-                val plane = image.planes.firstOrNull() ?: return@OnImageAvailableListener
-                val buffer: ByteBuffer = plane.buffer
-                val pixelStride = plane.pixelStride
-                val rowStride = plane.rowStride
-                val rowPadding = rowStride - pixelStride * image.width
-
-                val bmpWidth = image.width + (rowPadding / pixelStride).coerceAtLeast(0)
-                val tempBmp = Bitmap.createBitmap(bmpWidth, image.height, Bitmap.Config.ARGB_8888)
-                buffer.rewind()
-                tempBmp.copyPixelsFromBuffer(buffer)
-
-                val cropped = if (bmpWidth != image.width) {
-                    Bitmap.createBitmap(tempBmp, 0, 0, image.width, image.height).also {
-                        tempBmp.recycle()
-                    }
-                } else {
-                    tempBmp
-                }
-
-                synchronized(bitmapLock) {
-                    latestBitmap?.recycle()
-                    latestBitmap = cropped
-                }
-            } catch (_: Exception) {
-                // Kare işlenemedi ise önceki kareyi koru
-            } finally {
-                image.close()
-            }
-    }
-
-    // Ekran döndüğünde yakalama boyutunu güncelle
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        val display = virtualDisplay ?: return
-        val metrics = resources.displayMetrics
-        val reader = ImageReader.newInstance(metrics.widthPixels, metrics.heightPixels, PixelFormat.RGBA_8888, 2)
-        reader.setOnImageAvailableListener(frameListener, null)
-        display.resize(metrics.widthPixels, metrics.heightPixels, metrics.densityDpi)
-        display.surface = reader.surface
-        imageReader?.close()
-        imageReader = reader
-    }
 
     override fun onCreate() {
         super.onCreate()
@@ -106,7 +57,37 @@ class ScreenCaptureService : Service() {
         val density = metrics.densityDpi
 
         val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
-        reader.setOnImageAvailableListener(frameListener, null)
+        reader.setOnImageAvailableListener({ imgReader ->
+            val image = imgReader.acquireLatestImage() ?: return@setOnImageAvailableListener
+            try {
+                val plane = image.planes.firstOrNull() ?: return@setOnImageAvailableListener
+                val buffer: ByteBuffer = plane.buffer
+                val pixelStride = plane.pixelStride
+                val rowStride = plane.rowStride
+                val rowPadding = rowStride - pixelStride * image.width
+
+                val bmpWidth = image.width + (rowPadding / pixelStride).coerceAtLeast(0)
+                val tempBmp = Bitmap.createBitmap(bmpWidth, image.height, Bitmap.Config.ARGB_8888)
+                buffer.rewind()
+                tempBmp.copyPixelsFromBuffer(buffer)
+
+                val cropped = if (bmpWidth != image.width) {
+                    Bitmap.createBitmap(tempBmp, 0, 0, image.width, image.height).also {
+                        tempBmp.recycle()
+                    }
+                } else {
+                    tempBmp
+                }
+
+                synchronized(bitmapLock) {
+                    latestBitmap?.recycle()
+                    latestBitmap = cropped
+                }
+            } catch (_: Exception) {
+            } finally {
+                image.close()
+            }
+        }, null)
 
         val mgr = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         val projection = mgr.getMediaProjection(resultCode, data)
@@ -116,9 +97,6 @@ class ScreenCaptureService : Service() {
             stopSelf()
             return
         }
-
-        // Android 14+: sanal ekrandan önce geri çağrı kaydı zorunlu
-        projection.registerCallback(object : MediaProjection.Callback() {}, Handler(Looper.getMainLooper()))
 
         val display = projection.createVirtualDisplay(
             "VelmoriaScreenCapture",
@@ -200,7 +178,7 @@ class ScreenCaptureService : Service() {
         }
         val notification: Notification = NotificationCompat.Builder(this, channelId)
             .setContentTitle("LAND OF VELMORIA FARM")
-            .setContentText("Can barı ve giriş butonu analizi aktif")
+            .setContentText("Can barı ve hedef/giriş analizi aktif")
             .setSmallIcon(android.R.drawable.ic_menu_camera)
             .build()
         startForeground(1001, notification)

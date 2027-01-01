@@ -12,7 +12,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="LAND OF VELMORIA FARM v1.8"
+            android:text="LAND OF VELMORIA FARM v1.11"
             android:textSize="22sp"
             android:textStyle="bold"
             android:gravity="center"
@@ -21,7 +21,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Gitmesi istenilen yeri isimle seç (The Keepers, Graveyard, Murkmire vb.). Gerekirse ince ayarı aşağıdan düzenle."
+            android:text="Ayarlarınız otomatik kaydedilir. Not: Bu araç gerçek harita/konum veya yaratık adı tanıma (OCR) yapmaz; ekran rengi, zamanlama ve joystick sürükleme kurallarıyla çalışır."
             android:paddingBottom="10dp" />
 
         <androidx.appcompat.widget.SwitchCompat
@@ -35,7 +35,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Gitmesi İstenilen Yer (Bölge Seçimi)"
+            android:text="Harita / Bölge Profili"
             android:textStyle="bold" />
         <Spinner
             android:id="@+id/spTargetPlace"
@@ -46,6 +46,27 @@
         <EditText android:id="@+id/etWalkX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="145" />
         <EditText android:id="@+id/etWalkY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="760" />
         <EditText android:id="@+id/etWalkInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="1500" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Yaratık / Hedef Ayarları"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/swTargetCheckEnabled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="false"
+            android:text="Hedef/Yaratık Göstergesi Algılanınca Saldır" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Yaratık/Hedef Örnekleme X / Y (0-1000)" />
+        <EditText android:id="@+id/etMobX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="500" />
+        <EditText android:id="@+id/etMobY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="220" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Yaratık Modu (0: Her Zaman Saldır, 1: Sadece Hedef Varken)" />
+        <EditText android:id="@+id/etMobMode" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="0" />
 
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/swEnterCaveEnabled"
@@ -63,12 +84,20 @@
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Saldırı Butonu X / Y / Aralık (ms)" />
         <EditText android:id="@+id/etAttackX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="910" />
         <EditText android:id="@+id/etAttackY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="780" />
-        <EditText android:id="@+id/etAttackInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="450" />
+        <EditText android:id="@+id/etAttackInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="500" />
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Ulti (Yetenek) Butonu X / Y / Aralık (ms)" />
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/swUltiEnabled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:checked="true"
+            android:text="Ulti (Yetenek) Butonuna Bas" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ulti Butonu X / Y / Aralık (ms)" />
         <EditText android:id="@+id/etUltiX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="760" />
         <EditText android:id="@+id/etUltiY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="560" />
-        <EditText android:id="@+id/etUltiInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="3200" />
+        <EditText android:id="@+id/etUltiInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="3500" />
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="En Küçük Pot Slotu X / Y / Bekleme (ms)" />
         <EditText android:id="@+id/etSmallPotX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="430" />
@@ -107,7 +136,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="4. YÜZEN MENÜYÜ AÇ" />
+            android:text="4. KAYDET VE YÜZEN MENÜYÜ AÇ" />
 
         <Button
             android:id="@+id/btnHideMenu"
