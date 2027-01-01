@@ -249,7 +249,8 @@ class AutoTapService : AccessibilityService() {
 
     private fun updateSmoothedHp(rawHpPct: Int?): Int? {
         if (rawHpPct == null) {
-            return if (hpHistory.isNotEmpty()) hpHistory.average().roundToInt() else null
+            hpHistory.clear()
+            return null
         }
         if (hpHistory.size >= 3) {
             hpHistory.removeFirst()
@@ -303,7 +304,8 @@ class AutoTapService : AccessibilityService() {
             }
         }
 
-        if (validSamples < (sampleCount / 2)) return null
+        // Hiç kırmızı yoksa can barı görünmüyor demektir (%0 sayma)
+        if (validSamples < (sampleCount / 2) || activeSamples == 0) return null
         return ((activeSamples.toFloat() / validSamples.toFloat()) * 100f).roundToInt().coerceIn(0, 100)
     }
 
