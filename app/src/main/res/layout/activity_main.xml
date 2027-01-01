@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="VELMORIA AUTO FARM"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:paddingBottom="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Koordinatlar 0–1000 ölçeğindedir (ör. x=900, y=800 sağ alt)."
+            android:paddingBottom="12dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Saldırı X (0-1000)" />
+        <EditText android:id="@+id/etAttackX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="900" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Saldırı Y (0-1000)" />
+        <EditText android:id="@+id/etAttackY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="800" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HP Pot X (0-1000)" />
+        <EditText android:id="@+id/etPotX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="800" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HP Pot Y (0-1000)" />
+        <EditText android:id="@+id/etPotY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="900" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Saldırı Aralığı (ms)" />
+        <EditText android:id="@+id/etAttackInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="500" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pot Aralığı (ms)" />
+        <EditText android:id="@+id/etPotInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="10000" />
+
+        <Button
+            android:id="@+id/btnAccessibility"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="ERİŞİLEBİLİRLİK İZNİNİ AÇ" />
+
+        <Button
+            android:id="@+id/btnOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="ÜSTTE GÖSTERME İZNİNİ AÇ" />
+
+        <Button
+            android:id="@+id/btnShowMenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="YÜZEN MENÜYÜ AÇ" />
+
+        <Button
+            android:id="@+id/btnHideMenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="DURDUR VE MENÜYÜ KAPAT" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Durum: Hazır" />
+    </LinearLayout>
+</ScrollView>
