@@ -1,0 +1,4 @@
+<resources>
+<string name="app_name">Velmoria Auto Farm</string>
+<string name="accessibility_description">Runs user-configured repeated taps for gameplay automation.</string>
+</resources>
