@@ -39,7 +39,6 @@ class ScreenCaptureService : Service() {
     private var latestBitmap: Bitmap? = null
     private val bitmapLock = Any()
 
-<<<<<<< app/src/main/java/com/velmoria/autofarm/ScreenCaptureService.kt
     @Volatile
     var latestOcrText: String = ""
         private set
@@ -47,7 +46,7 @@ class ScreenCaptureService : Service() {
     @Volatile
     private var ocrBusy = false
     private var lastOcrMs = 0L
-=======
+
     private val frameListener = ImageReader.OnImageAvailableListener { imgReader ->
             val image = imgReader.acquireLatestImage() ?: return@OnImageAvailableListener
             try {
@@ -92,7 +91,6 @@ class ScreenCaptureService : Service() {
         imageReader?.close()
         imageReader = reader
     }
->>>>>>> /tmp/claude-0/-home-claude/815209a1-aab0-5d56-8c98-6c1e0ae37101/scratchpad/ScreenCaptureService.fixed
 
     override fun onCreate() {
         super.onCreate()
