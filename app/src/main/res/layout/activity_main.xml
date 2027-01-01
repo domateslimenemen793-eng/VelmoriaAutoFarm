@@ -12,56 +12,71 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="VELMORIA AUTO FARM"
+            android:text="VELMORIA AUTO FARM v1.3"
             android:textSize="22sp"
             android:textStyle="bold"
             android:gravity="center"
-            android:paddingBottom="12dp" />
+            android:paddingBottom="8dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Koordinatlar 0–1000 ölçeğindedir (ör. x=900, y=800 sağ alt)."
-            android:paddingBottom="12dp" />
+            android:text="Koordinatlar 0–1000 ölçeğindedir. Can barı için başlangıç-bitiş X aralığı ve Y satırı girilir."
+            android:paddingBottom="10dp" />
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Saldırı X (0-1000)" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Saldırı X / Y / Aralık (ms)" />
         <EditText android:id="@+id/etAttackX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="900" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Saldırı Y (0-1000)" />
         <EditText android:id="@+id/etAttackY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="800" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HP Pot X (0-1000)" />
-        <EditText android:id="@+id/etPotX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="800" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HP Pot Y (0-1000)" />
-        <EditText android:id="@+id/etPotY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="900" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Saldırı Aralığı (ms)" />
         <EditText android:id="@+id/etAttackInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="500" />
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pot Aralığı (ms)" />
-        <EditText android:id="@+id/etPotInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="10000" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Yürüme X / Y / Aralık (ms)" />
+        <EditText android:id="@+id/etWalkX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="650" />
+        <EditText android:id="@+id/etWalkY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="550" />
+        <EditText android:id="@+id/etWalkInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="2500" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Ulti X / Y / Aralık (ms)" />
+        <EditText android:id="@+id/etUltiX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="780" />
+        <EditText android:id="@+id/etUltiY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="720" />
+        <EditText android:id="@+id/etUltiInterval" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="5000" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="En Küçük Pot X / Y / Normal Bekleme (ms)" />
+        <EditText android:id="@+id/etSmallPotX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="350" />
+        <EditText android:id="@+id/etSmallPotY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="920" />
+        <EditText android:id="@+id/etPotCooldown" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="2500" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Can Barı Sol X / Sağ X / Y ve Pot Eşiği (%)" />
+        <EditText android:id="@+id/etHpStartX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="120" />
+        <EditText android:id="@+id/etHpEndX" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="320" />
+        <EditText android:id="@+id/etHpBarY" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="880" />
+        <EditText android:id="@+id/etHpThresholdPct" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:text="55" />
 
         <Button
             android:id="@+id/btnAccessibility"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="ERİŞİLEBİLİRLİK İZNİNİ AÇ" />
+            android:text="1. ERİŞİLEBİLİRLİK İZNİNİ AÇ" />
 
         <Button
             android:id="@+id/btnOverlay"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="ÜSTTE GÖSTERME İZNİNİ AÇ" />
+            android:text="2. ÜSTTE GÖSTERME İZNİNİ AÇ" />
+
+        <Button
+            android:id="@+id/btnScreenCapture"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="3. EKRAN ANALİZİ İZNİ VER" />
 
         <Button
             android:id="@+id/btnShowMenu"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="YÜZEN MENÜYÜ AÇ" />
+            android:text="4. YÜZEN MENÜYÜ AÇ" />
 
         <Button
             android:id="@+id/btnHideMenu"

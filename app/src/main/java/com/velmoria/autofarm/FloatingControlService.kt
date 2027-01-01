@@ -5,16 +5,29 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.TextView
 
 class FloatingControlService : Service() {
 
     private var windowManager: WindowManager? = null
     private var floatingView: LinearLayout? = null
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private var tvInfo: TextView? = null
+
+    private val infoUpdater = object : Runnable {
+        override fun run() {
+            val svc = AutoTapService.instance
+            tvInfo?.text = svc?.statusNote ?: "Hazır"
+            uiHandler.postDelayed(this, 400L)
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -41,12 +54,12 @@ class FloatingControlService : Service() {
 
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setBackgroundColor(Color.parseColor("#AA000000"))
-            setPadding(16, 12, 16, 12)
+            setBackgroundColor(Color.parseColor("#DD000000"))
+            setPadding(16, 10, 16, 10)
         }
 
         val btnToggle = Button(this).apply {
-            text = "BAŞLAT"
+            text = if (AutoTapService.instance?.isRunning == true) "DURDUR" else "BAŞLAT"
             setOnClickListener {
                 val service = AutoTapService.instance
                 if (service != null) {
@@ -63,6 +76,13 @@ class FloatingControlService : Service() {
             }
         }
 
+        val infoView = TextView(this).apply {
+            text = "Hazır"
+            setTextColor(Color.WHITE)
+            setPadding(12, 0, 12, 0)
+        }
+        tvInfo = infoView
+
         val btnClose = Button(this).apply {
             text = "X"
             setOnClickListener {
@@ -72,14 +92,25 @@ class FloatingControlService : Service() {
         }
 
         container.addView(btnToggle)
+        container.addView(infoView)
         container.addView(btnClose)
 
-        floatingView = container
-        windowManager?.addView(floatingView, params)
+        if (floatingView == null) {
+            windowManager?.addView(container, params)
+            floatingView = container
+            uiHandler.post(infoUpdater)
+        }
     }
 
     override fun onDestroy() {
-        floatingView?.let { windowManager?.removeView(it) }
+        uiHandler.removeCallbacks(infoUpdater)
+        tvInfo = null
+        floatingView?.let {
+            try {
+                windowManager?.removeView(it)
+            } catch (_: Exception) {
+            }
+        }
         floatingView = null
         super.onDestroy()
     }
