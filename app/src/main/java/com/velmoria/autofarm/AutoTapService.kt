@@ -18,44 +18,45 @@ enum class TargetPlace(
     val defaultIntervalMs: Long,
     val anglesDeg: List<Double>
 ) {
-    MURKMIRE("Murkmire", 950L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)),
-    MIRROR_LAKE("Mirror Lake", 950L, listOf(0.0, 90.0, 180.0, -90.0)),
-    MOSSY_HOLLOW("Mossy Hollow", 1000L, listOf(180.0, 135.0, 90.0, 45.0, 0.0)),
-    WHISPERING_WOODS("Whispering Woods", 950L, listOf(-45.0, 0.0, 45.0, 90.0, 180.0)),
-    SPIDERROOT_BURROW("Spiderroot Burrow", 1000L, listOf(90.0, 135.0, 180.0, 225.0)),
-    BLIGHTED_GROVE("Blighted Grove", 950L, listOf(0.0, 45.0, 90.0, 180.0)),
-    THE_COLOSSEUM("The Colosseum", 900L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)),
-    HALL_OF_ORDERS("Hall of Orders", 950L, listOf(-90.0, 0.0, 90.0, 180.0)),
-    WAYFARERS_ROW("Wayfarer's Row", 950L, listOf(0.0, 180.0, 90.0, -90.0)),
-    VELMOR_CELLARS("Velmor Cellars", 1000L, listOf(90.0, 0.0, 180.0, -90.0)),
-    VELMORS_KEEP("Velmor's Keep", 950L, listOf(-90.0, -45.0, 0.0, 45.0, 90.0)),
-    REST_HARBOR("Rest Harbor", 1000L, listOf(90.0, 135.0, 180.0, 0.0)),
-    PYRAMID_OF_RAKHET("Pyramid of Rakhet", 950L, listOf(-90.0, -45.0, 0.0, 45.0, 180.0)),
-    CRIMSON_SANDS("Crimson Sands", 900L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)),
-    THE_BLOOD_OBELISK("The Blood Obelisk", 950L, listOf(-45.0, 45.0, 135.0, 225.0)),
-    RAIDER_CAMP("Raider Camp", 950L, listOf(0.0, 90.0, 180.0, -90.0)),
-    THE_RIDDLE_MAZE("The Riddle Maze", 1000L, listOf(0.0, 90.0, 0.0, -90.0, 180.0)),
-    GATE_OF_UMBREVALE("Gate of Umbrevale", 950L, listOf(180.0, -90.0, 0.0, 90.0)),
-    FROSTFANG_GLACIER("Frostfang Glacier", 950L, listOf(-90.0, -45.0, 0.0, 180.0, 225.0)),
-    RIMEFANG_CAVERNS("Rimefang Caverns", 1000L, listOf(180.0, 225.0, -90.0, 0.0)),
-    CLOCKWORK_HALLS("Clockwork Halls", 950L, listOf(0.0, 90.0, 180.0, -90.0)),
-    GREYMALL_PRISON("Greymall Prison", 950L, listOf(0.0, 45.0, 90.0, 180.0)),
-    VELMOR_HOT_SPRINGS("Velmor Hot Springs", 950L, listOf(90.0, 135.0, 180.0, 0.0)),
-    THE_CHAPEL_CRYPT("The Chapel Crypt", 1000L, listOf(180.0, 135.0, 90.0, 0.0)),
-    DRAGONS_ROOST("Dragon's Roost", 900L, listOf(-90.0, -45.0, 0.0, 45.0, 180.0, 225.0)),
-    ASHPEAK("Ashpeak", 950L, listOf(-45.0, 0.0, 45.0, 180.0, 225.0)),
-    MOLTEN_DEPTHS("Molten Depths", 950L, listOf(90.0, 135.0, 180.0, 0.0)),
-    KAMP("Kamp", 950L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)),
-    CUSTOM("Özel Desen (8 Yön)", 950L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0))
+    MURKMIRE("Murkmire", 700L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)),
+    MIRROR_LAKE("Mirror Lake", 700L, listOf(0.0, 90.0, 180.0, -90.0)),
+    MOSSY_HOLLOW("Mossy Hollow", 750L, listOf(180.0, 135.0, 90.0, 45.0, 0.0)),
+    WHISPERING_WOODS("Whispering Woods", 700L, listOf(-45.0, 0.0, 45.0, 90.0, 180.0)),
+    SPIDERROOT_BURROW("Spiderroot Burrow", 750L, listOf(90.0, 135.0, 180.0, 225.0)),
+    BLIGHTED_GROVE("Blighted Grove", 700L, listOf(0.0, 45.0, 90.0, 180.0)),
+    THE_COLOSSEUM("The Colosseum", 650L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)),
+    HALL_OF_ORDERS("Hall of Orders", 700L, listOf(-90.0, 0.0, 90.0, 180.0)),
+    WAYFARERS_ROW("Wayfarer's Row", 700L, listOf(0.0, 180.0, 90.0, -90.0)),
+    VELMOR_CELLARS("Velmor Cellars", 750L, listOf(90.0, 0.0, 180.0, -90.0)),
+    VELMORS_KEEP("Velmor's Keep", 700L, listOf(-90.0, -45.0, 0.0, 45.0, 90.0)),
+    REST_HARBOR("Rest Harbor", 750L, listOf(90.0, 135.0, 180.0, 0.0)),
+    PYRAMID_OF_RAKHET("Pyramid of Rakhet", 700L, listOf(-90.0, -45.0, 0.0, 45.0, 180.0)),
+    CRIMSON_SANDS("Crimson Sands", 650L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)),
+    THE_BLOOD_OBELISK("The Blood Obelisk", 700L, listOf(-45.0, 45.0, 135.0, 225.0)),
+    RAIDER_CAMP("Raider Camp", 700L, listOf(0.0, 90.0, 180.0, -90.0)),
+    THE_RIDDLE_MAZE("The Riddle Maze", 750L, listOf(0.0, 90.0, 0.0, -90.0, 180.0)),
+    GATE_OF_UMBREVALE("Gate of Umbrevale", 700L, listOf(180.0, -90.0, 0.0, 90.0)),
+    FROSTFANG_GLACIER("Frostfang Glacier", 700L, listOf(-90.0, -45.0, 0.0, 180.0, 225.0)),
+    RIMEFANG_CAVERNS("Rimefang Caverns", 750L, listOf(180.0, 225.0, -90.0, 0.0)),
+    CLOCKWORK_HALLS("Clockwork Halls", 700L, listOf(0.0, 90.0, 180.0, -90.0)),
+    GREYMALL_PRISON("Greymall Prison", 700L, listOf(0.0, 45.0, 90.0, 180.0)),
+    VELMOR_HOT_SPRINGS("Velmor Hot Springs", 700L, listOf(90.0, 135.0, 180.0, 0.0)),
+    THE_CHAPEL_CRYPT("The Chapel Crypt", 750L, listOf(180.0, 135.0, 90.0, 0.0)),
+    DRAGONS_ROOST("Dragon's Roost", 650L, listOf(-90.0, -45.0, 0.0, 45.0, 180.0, 225.0)),
+    ASHPEAK("Ashpeak", 700L, listOf(-45.0, 0.0, 45.0, 180.0, 225.0)),
+    MOLTEN_DEPTHS("Molten Depths", 700L, listOf(90.0, 135.0, 180.0, 0.0)),
+    KAMP("Kamp", 700L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)),
+    CUSTOM("Özel Desen (8 Yön)", 700L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0))
 }
 
 data class FarmConfig(
     val walkEnabled: Boolean = true,
     val continuousWalk: Boolean = true,
+    val circleWalkMode: Boolean = true,
     val targetPlace: TargetPlace = TargetPlace.MURKMIRE,
     val walkX: Float = 145f,
     val walkY: Float = 760f,
-    val walkIntervalMs: Long = 950L,
+    val walkIntervalMs: Long = 700L,
 
     val ocrEnabled: Boolean = true,
     val stopWalkOnMobMatch: Boolean = true,
@@ -78,7 +79,7 @@ data class FarmConfig(
     val ultiEnabled: Boolean = true,
     val ultiX: Float = 760f,
     val ultiY: Float = 560f,
-    val ultiIntervalMs: Long = 3500L,
+    val ultiIntervalMs: Long = 2200L,
 
     val smallPotX: Float = 430f,
     val smallPotY: Float = 885f,
@@ -87,7 +88,8 @@ data class FarmConfig(
     val hpBarStartX: Float = 438f,
     val hpBarEndX: Float = 562f,
     val hpBarY: Float = 682f,
-    val hpThresholdPct: Int = 65
+    val hpThresholdPct: Int = 65,
+    val autoPotFallback: Boolean = true
 )
 
 class AutoTapService : AccessibilityService() {
@@ -151,41 +153,51 @@ class AutoTapService : AccessibilityService() {
                 null
             }
 
-            if (matchedMob != null && cfg.stopWalkOnMobMatch && cfg.walkEnabled) {
+            if (matchedMob != null && cfg.stopWalkOnMobMatch && config.walkEnabled) {
                 config = config.copy(walkEnabled = false)
                 statusNote = "OCR: $matchedMob · Durdu"
             }
 
             if (now < busyUntilMs) {
-                handler.postDelayed(this, 80L)
+                handler.postDelayed(this, 60L)
                 return
             }
 
+            // 1. Can azalınca veya can barı okunamadığında yedek mod açıksa pot bas
             val effectivePotCooldown = if (hpPct != null && hpPct < (cfg.hpThresholdPct / 2)) {
                 (cfg.potCooldownMs * 0.75).toLong().coerceAtLeast(600L)
             } else {
                 cfg.potCooldownMs
             }
 
-            if (hpPct != null && hpPct <= cfg.hpThresholdPct && (now - lastPotMs >= effectivePotCooldown)) {
+            val shouldPot = when {
+                hpPct != null -> hpPct <= cfg.hpThresholdPct
+                cfg.autoPotFallback -> true
+                else -> false
+            }
+
+            if (shouldPot && (now - lastPotMs >= effectivePotCooldown)) {
                 val ok = tap((cfg.smallPotX / 1000f) * width, (cfg.smallPotY / 1000f) * height)
                 lastPotMs = now
-                busyUntilMs = now + 150L
+                busyUntilMs = now + 110L
                 if (ok) potCount++
-                statusNote = if (ok) "Pot #$potCount (%$hpPct)" else "Pot hatası"
-                handler.postDelayed(this, 100L)
+                val tag = if (hpPct != null) "%$hpPct" else "Oto"
+                statusNote = if (ok) "Pot #$potCount ($tag)" else "Pot hatası"
+                handler.postDelayed(this, 70L)
                 return
             }
 
+            // 2. Mağara / Giriş butonu
             if (cfg.enterCaveEnabled && (now - lastEnterMs >= cfg.enterCaveCooldownMs) && isEnterButtonVisible(cfg)) {
                 val ok = tap((cfg.enterCaveX / 1000f) * width, (cfg.enterCaveY / 1000f) * height)
                 lastEnterMs = now
-                busyUntilMs = now + 200L
+                busyUntilMs = now + 140L
                 statusNote = if (ok) "Giriş tıklandı" else "Giriş hatası"
-                handler.postDelayed(this, 110L)
+                handler.postDelayed(this, 80L)
                 return
             }
 
+            // Hedef kontrolü
             val targetPresent = if (matchedMob != null) {
                 true
             } else if (!cfg.mobCheckEnabled || cfg.mobMode == 0) {
@@ -194,55 +206,67 @@ class AutoTapService : AccessibilityService() {
                 isTargetIndicatorPresent(cfg)
             }
 
+            // 3. Ulti / Yetenek butonu (süre dolduğunda tekrar tekrar basabilmesi için ayrı kontrol)
             if (cfg.ultiEnabled && targetPresent && (now - lastUltiMs >= cfg.ultiIntervalMs)) {
                 val dispatched = tap((cfg.ultiX / 1000f) * width, (cfg.ultiY / 1000f) * height)
                 lastUltiMs = now
-                busyUntilMs = now + 170L
+                busyUntilMs = now + 110L
                 if (dispatched) ultiCount++
                 statusNote = if (dispatched) "$hpLabel · Ulti #$ultiCount" else "$hpLabel · Ulti İzin?"
-                handler.postDelayed(this, 100L)
+                handler.postDelayed(this, 70L)
                 return
             }
 
+            // 4. Saldırı butonu
             if (targetPresent && (now - lastAttackMs >= cfg.attackIntervalMs)) {
                 val dispatched = tap((cfg.attackX / 1000f) * width, (cfg.attackY / 1000f) * height)
                 lastAttackMs = now
-                busyUntilMs = now + 140L
+                busyUntilMs = now + 90L
                 statusNote = when {
                     !dispatched -> "$hpLabel · Dokunma İzin?"
                     matchedMob != null -> "$hpLabel · OCR: $matchedMob"
                     config.walkEnabled -> "$hpLabel · ${cfg.targetPlace.displayName}"
                     else -> "$hpLabel · Yürü Kapalı"
                 }
-                handler.postDelayed(this, 100L)
+                handler.postDelayed(this, 70L)
                 return
             }
 
+            // 5. Oto Yürüme (kesintisiz sürükleme modunda araya uzun boşluk koymadan sürüklemeyi yeniler)
             val effectiveWalkInterval = if (cfg.continuousWalk) {
-                cfg.walkIntervalMs.coerceAtMost(750L)
+                cfg.walkIntervalMs.coerceAtMost(550L)
             } else {
                 cfg.walkIntervalMs
             }
 
             if (config.walkEnabled && (now - lastWalkMs >= effectiveWalkInterval)) {
-                val angles = cfg.targetPlace.anglesDeg
-                val angleDeg = angles[walkStepIndex % angles.size]
-                walkStepIndex++
+                val angleDeg = if (cfg.circleWalkMode) {
+                    val circleStep = 16
+                    val deg = (walkStepIndex % circleStep) * (360.0 / circleStep)
+                    walkStepIndex++
+                    deg
+                } else {
+                    val angles = cfg.targetPlace.anglesDeg
+                    val deg = angles[walkStepIndex % angles.size]
+                    walkStepIndex++
+                    deg
+                }
 
                 val rad = Math.toRadians(angleDeg)
-                val radiusNorm = if (cfg.continuousWalk) 68f else 56f
+                val radiusNorm = if (cfg.continuousWalk) 72f else 56f
                 val startX = ((cfg.walkX / 1000f) * width).coerceIn(1f, width - 2f)
                 val startY = ((cfg.walkY / 1000f) * height).coerceIn(1f, height - 2f)
                 val endX = ((cfg.walkX + (cos(rad) * radiusNorm).toFloat()).coerceIn(0f, 1000f) / 1000f) * width
                 val endY = ((cfg.walkY + (sin(rad) * radiusNorm).toFloat()).coerceIn(0f, 1000f) / 1000f) * height
 
-                val durationMs = if (cfg.continuousWalk) 880L else 560L
+                val durationMs = if (cfg.continuousWalk) 760L else 560L
                 val dispatched = dragJoystick(startX, startY, endX, endY, durationMs)
                 lastWalkMs = now
-                busyUntilMs = if (cfg.continuousWalk) now + 180L else now + durationMs + 100L
+                busyUntilMs = if (cfg.continuousWalk) now + 80L else now + durationMs + 80L
                 statusNote = if (dispatched) {
-                    if (cfg.continuousWalk) "$hpLabel · ▶ ${cfg.targetPlace.displayName}"
-                    else "$hpLabel · ${cfg.targetPlace.displayName}"
+                    val modeTag = if (cfg.circleWalkMode) "○ " else ""
+                    if (cfg.continuousWalk) "$hpLabel · ▶ $modeTag${cfg.targetPlace.displayName}"
+                    else "$hpLabel · $modeTag${cfg.targetPlace.displayName}"
                 } else {
                     "$hpLabel · Sürükleme İzin?"
                 }
@@ -254,7 +278,7 @@ class AutoTapService : AccessibilityService() {
                 }
             }
 
-            handler.postDelayed(this, 90L)
+            handler.postDelayed(this, 70L)
         }
     }
 
@@ -285,8 +309,7 @@ class AutoTapService : AccessibilityService() {
 
     private fun updateSmoothedHp(rawHpPct: Int?): Int? {
         if (rawHpPct == null) {
-            hpHistory.clear()
-            return null
+            return if (hpHistory.isNotEmpty()) hpHistory.average().roundToInt() else null
         }
         if (hpHistory.size >= 3) {
             hpHistory.removeFirst()
@@ -340,8 +363,7 @@ class AutoTapService : AccessibilityService() {
             }
         }
 
-        // Hiç kırmızı yoksa can barı görünmüyor demektir (%0 sayma)
-        if (validSamples < (sampleCount / 2) || activeSamples == 0) return null
+        if (validSamples < (sampleCount / 2)) return null
         return ((activeSamples.toFloat() / validSamples.toFloat()) * 100f).roundToInt().coerceIn(0, 100)
     }
 
@@ -374,7 +396,7 @@ class AutoTapService : AccessibilityService() {
     private fun tap(x: Float, y: Float): Boolean {
         return try {
             val path = Path().apply { moveTo(x, y) }
-            val stroke = GestureDescription.StrokeDescription(path, 0L, 70L)
+            val stroke = GestureDescription.StrokeDescription(path, 0L, 65L)
             val gesture = GestureDescription.Builder().addStroke(stroke).build()
             dispatchGesture(gesture, null, null)
         } catch (_: Exception) {

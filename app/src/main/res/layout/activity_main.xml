@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:app="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0F131A"
+    android:background="#0B0E14"
     android:padding="16dp">
 
     <LinearLayout
@@ -15,9 +15,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            app:cardBackgroundColor="#181E29"
+            app:cardBackgroundColor="#141923"
             app:cardCornerRadius="16dp"
-            app:strokeColor="#2A3446"
+            app:strokeColor="#4A3B1C"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -38,7 +38,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="v1.14 · Modern Arayüz &amp; OCR"
+                    android:text="v1.17 · Land of Velmoria Teması &amp; Esnek Yüzen Menü"
                     android:textColor="#94A3B8"
                     android:textSize="13sp" />
 
@@ -46,7 +46,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Not: Gerçek harita/OCR konum tanıma yapmaz; ekrandaki metinleri okuyup joystick sürükleme ve zamanlama kurallarıyla çalışır."
+                    android:text="Not: Gerçek harita veya yaratık konumu navigasyonu yapmaz; OCR metin okuma, ekran rengi ve joystick sürükleme/dokunma kurallarıyla çalışır."
                     android:textColor="#CBD5E1"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -56,9 +56,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            app:cardBackgroundColor="#181E29"
+            app:cardBackgroundColor="#141923"
             app:cardCornerRadius="16dp"
-            app:strokeColor="#2A3446"
+            app:strokeColor="#4A3B1C"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -71,7 +71,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Yürüyüş ve Bölge"
-                    android:textColor="#818CF8"
+                    android:textColor="#E5C158"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -92,6 +92,14 @@
                     android:text="Kesintisiz Yürüyüş Modu"
                     android:textColor="#F1F5F9" />
 
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swCircleWalkMode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Daire Yürüme Modu (Tüm Bölgelerde)"
+                    android:textColor="#F1F5F9" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -105,7 +113,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:backgroundTint="#818CF8" />
+                    android:backgroundTint="#E5C158" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -127,7 +135,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -140,7 +148,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -152,11 +160,11 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="950"
+                        android:text="700"
                         android:textColor="#F8FAFC" />
                 </LinearLayout>
             </LinearLayout>
@@ -166,9 +174,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            app:cardBackgroundColor="#181E29"
+            app:cardBackgroundColor="#141923"
             app:cardCornerRadius="16dp"
-            app:strokeColor="#2A3446"
+            app:strokeColor="#4A3B1C"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -181,7 +189,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Yaratık &amp; OCR Ayarları"
-                    android:textColor="#34D399"
+                    android:textColor="#4FD1C5"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -215,7 +223,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:background="#111620"
+                    android:background="#0E121A"
                     android:hint="Örn: Giant Rat, Night Bat, Snake"
                     android:padding="10dp"
                     android:text="Giant Rat"
@@ -251,7 +259,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -264,7 +272,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -276,7 +284,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -290,9 +298,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            app:cardBackgroundColor="#181E29"
+            app:cardBackgroundColor="#141923"
             app:cardCornerRadius="16dp"
-            app:strokeColor="#2A3446"
+            app:strokeColor="#4A3B1C"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -305,7 +313,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Saldırı, Ulti, Giriş &amp; Can / Pot"
-                    android:textColor="#F59E0B"
+                    android:textColor="#FBBF24"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -337,7 +345,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -350,7 +358,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -362,7 +370,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -390,7 +398,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -403,7 +411,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -415,7 +423,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -429,7 +437,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:checked="true"
-                    android:text="Ulti (Yetenek) Butonuna Bas"
+                    android:text="Ulti (Yetenek) Butonuna Sürekli Bas"
                     android:textColor="#F1F5F9" />
 
                 <TextView
@@ -451,7 +459,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -464,7 +472,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -476,11 +484,11 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="3500"
+                        android:text="2200"
                         android:textColor="#F8FAFC" />
                 </LinearLayout>
 
@@ -504,7 +512,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -517,7 +525,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -529,7 +537,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -557,7 +565,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -570,7 +578,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -583,7 +591,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
@@ -595,22 +603,31 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="#111620"
+                        android:background="#0E121A"
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
                         android:text="65"
                         android:textColor="#F8FAFC" />
                 </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swAutoPotFallback"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:checked="true"
+                    android:text="Can Okunamazsa Süreli Oto Pot Bas"
+                    android:textColor="#F1F5F9" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="#181E29"
+            app:cardBackgroundColor="#141923"
             app:cardCornerRadius="16dp"
-            app:strokeColor="#2A3446"
+            app:strokeColor="#4A3B1C"
             app:strokeWidth="1dp">
 
             <LinearLayout

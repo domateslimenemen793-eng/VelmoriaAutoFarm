@@ -1,8 +1,11 @@
 <resources>
     <style name="Theme.Velmoria.Dark" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">#6366F1</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorSecondary">#10B981</item>
-        <item name="android:windowBackground">#0F131A</item>
+        <item name="colorPrimary">#D4AF37</item>
+        <item name="colorOnPrimary">#1A1406</item>
+        <item name="colorSecondary">#2DD4BF</item>
+        <item name="colorOnSecondary">#062420</item>
+        <item name="android:windowBackground">#0B0E14</item>
+        <item name="android:statusBarColor">#0B0E14</item>
+        <item name="android:navigationBarColor">#0B0E14</item>
     </style>
 </resources>

@@ -43,6 +43,7 @@ class MainActivity : AppCompatActivity() {
 
         val swWalkEnabled = findViewById<MaterialSwitch>(R.id.swWalkEnabled)
         val swContinuousWalk = findViewById<MaterialSwitch>(R.id.swContinuousWalk)
+        val swCircleWalkMode = findViewById<MaterialSwitch>(R.id.swCircleWalkMode)
         val spTargetPlace = findViewById<Spinner>(R.id.spTargetPlace)
         val etWalkX = findViewById<EditText>(R.id.etWalkX)
         val etWalkY = findViewById<EditText>(R.id.etWalkY)
@@ -79,6 +80,7 @@ class MainActivity : AppCompatActivity() {
         val etHpEndX = findViewById<EditText>(R.id.etHpEndX)
         val etHpBarY = findViewById<EditText>(R.id.etHpBarY)
         val etHpThresholdPct = findViewById<EditText>(R.id.etHpThresholdPct)
+        val swAutoPotFallback = findViewById<MaterialSwitch>(R.id.swAutoPotFallback)
 
         tvStatus = findViewById(R.id.tvStatus)
 
@@ -90,6 +92,7 @@ class MainActivity : AppCompatActivity() {
 
         swWalkEnabled.isChecked = savedCfg.walkEnabled
         swContinuousWalk.isChecked = savedCfg.continuousWalk
+        swCircleWalkMode.isChecked = savedCfg.circleWalkMode
         spTargetPlace.setSelection(TargetPlace.entries.indexOf(savedCfg.targetPlace).coerceAtLeast(0))
         etWalkX.setText(savedCfg.walkX.toInt().toString())
         etWalkY.setText(savedCfg.walkY.toInt().toString())
@@ -126,6 +129,7 @@ class MainActivity : AppCompatActivity() {
         etHpEndX.setText(savedCfg.hpBarEndX.toInt().toString())
         etHpBarY.setText(savedCfg.hpBarY.toInt().toString())
         etHpThresholdPct.setText(savedCfg.hpThresholdPct.toString())
+        swAutoPotFallback.isChecked = savedCfg.autoPotFallback
 
         var firstSpinnerTrigger = true
         spTargetPlace.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -179,6 +183,7 @@ class MainActivity : AppCompatActivity() {
             val cfg = FarmConfig(
                 walkEnabled = swWalkEnabled.isChecked,
                 continuousWalk = swContinuousWalk.isChecked,
+                circleWalkMode = swCircleWalkMode.isChecked,
                 targetPlace = selectedPlace,
                 walkX = (etWalkX.text.toString().toFloatOrNull() ?: 145f).coerceIn(0f, 1000f),
                 walkY = (etWalkY.text.toString().toFloatOrNull() ?: 760f).coerceIn(0f, 1000f),
@@ -205,7 +210,7 @@ class MainActivity : AppCompatActivity() {
                 ultiEnabled = swUltiEnabled.isChecked,
                 ultiX = (etUltiX.text.toString().toFloatOrNull() ?: 760f).coerceIn(0f, 1000f),
                 ultiY = (etUltiY.text.toString().toFloatOrNull() ?: 560f).coerceIn(0f, 1000f),
-                ultiIntervalMs = (etUltiInterval.text.toString().toLongOrNull() ?: 3500L).coerceAtLeast(700L),
+                ultiIntervalMs = (etUltiInterval.text.toString().toLongOrNull() ?: 2200L).coerceAtLeast(500L),
 
                 smallPotX = (etSmallPotX.text.toString().toFloatOrNull() ?: 430f).coerceIn(0f, 1000f),
                 smallPotY = (etSmallPotY.text.toString().toFloatOrNull() ?: 885f).coerceIn(0f, 1000f),
@@ -214,13 +219,14 @@ class MainActivity : AppCompatActivity() {
                 hpBarStartX = minOf(startX, endX),
                 hpBarEndX = maxOf(startX, endX),
                 hpBarY = (etHpBarY.text.toString().toFloatOrNull() ?: 682f).coerceIn(0f, 1000f),
-                hpThresholdPct = (etHpThresholdPct.text.toString().toIntOrNull() ?: 65).coerceIn(5, 95)
+                hpThresholdPct = (etHpThresholdPct.text.toString().toIntOrNull() ?: 65).coerceIn(5, 95),
+                autoPotFallback = swAutoPotFallback.isChecked
             )
 
             saveConfigToPrefs(cfg)
             AutoTapService.config = cfg
             startService(Intent(this, FloatingControlService::class.java))
-            tvStatus.text = "Durum: Ayarlar kaydedildi ve yüzen menü açıldı. OCR: ${if (cfg.ocrEnabled) "AÇIK" else "KAPALI"}"
+            tvStatus.text = "Durum: Ayarlar kaydedildi ve yüzen menü açıldı."
         }
 
         findViewById<Button>(R.id.btnHideMenu).setOnClickListener {
@@ -235,6 +241,7 @@ class MainActivity : AppCompatActivity() {
         prefs.edit()
             .putBoolean("walkEnabled", cfg.walkEnabled)
             .putBoolean("continuousWalk", cfg.continuousWalk)
+            .putBoolean("circleWalkMode", cfg.circleWalkMode)
             .putString("targetPlace", cfg.targetPlace.name)
             .putFloat("walkX", cfg.walkX)
             .putFloat("walkY", cfg.walkY)
@@ -264,6 +271,7 @@ class MainActivity : AppCompatActivity() {
             .putFloat("hpBarEndX", cfg.hpBarEndX)
             .putFloat("hpBarY", cfg.hpBarY)
             .putInt("hpThresholdPct", cfg.hpThresholdPct)
+            .putBoolean("autoPotFallback", cfg.autoPotFallback)
             .apply()
     }
 
@@ -273,6 +281,7 @@ class MainActivity : AppCompatActivity() {
         return FarmConfig(
             walkEnabled = prefs.getBoolean("walkEnabled", true),
             continuousWalk = prefs.getBoolean("continuousWalk", true),
+            circleWalkMode = prefs.getBoolean("circleWalkMode", true),
             targetPlace = place,
             walkX = prefs.getFloat("walkX", 145f).coerceIn(0f, 1000f),
             walkY = prefs.getFloat("walkY", 760f).coerceIn(0f, 1000f),
@@ -294,14 +303,15 @@ class MainActivity : AppCompatActivity() {
             ultiEnabled = prefs.getBoolean("ultiEnabled", true),
             ultiX = prefs.getFloat("ultiX", 760f).coerceIn(0f, 1000f),
             ultiY = prefs.getFloat("ultiY", 560f).coerceIn(0f, 1000f),
-            ultiIntervalMs = prefs.getLong("ultiIntervalMs", 3500L).coerceAtLeast(700L),
+            ultiIntervalMs = prefs.getLong("ultiIntervalMs", 2200L).coerceAtLeast(500L),
             smallPotX = prefs.getFloat("smallPotX", 430f).coerceIn(0f, 1000f),
             smallPotY = prefs.getFloat("smallPotY", 885f).coerceIn(0f, 1000f),
             potCooldownMs = prefs.getLong("potCooldownMs", 1800L).coerceAtLeast(600L),
             hpBarStartX = prefs.getFloat("hpBarStartX", 438f).coerceIn(0f, 1000f),
             hpBarEndX = prefs.getFloat("hpBarEndX", 562f).coerceIn(0f, 1000f),
             hpBarY = prefs.getFloat("hpBarY", 682f).coerceIn(0f, 1000f),
-            hpThresholdPct = prefs.getInt("hpThresholdPct", 65).coerceIn(5, 95)
+            hpThresholdPct = prefs.getInt("hpThresholdPct", 65).coerceIn(5, 95),
+            autoPotFallback = prefs.getBoolean("autoPotFallback", true)
         )
     }
 }

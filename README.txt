@@ -1,6 +1,6 @@
-LAND OF VELMORIA FARM v1.14 (Modern UI + OCR) - Android Studio Proje Taslağı
+LAND OF VELMORIA FARM v1.17 (Velmoria Theme & Flexible Floating HUD) - Android Studio Proje Taslağı
 
 Yenilikler:
-- Material 3 koyu tema (Theme.Velmoria.Dark), kartlı düzen (MaterialCardView), MaterialSwitch ve MaterialButton bileşenleriyle modernize edilmiş arayüz.
-- Yüzen menü için yuvarlatılmış kenarlıklı koyu panel görünümü ve sağda sabit X kapatma butonu.
-- ML Kit OCR, bölge/yer profilleri ve kesintisiz yürüyüş özellikleri korundu.
+- Arayüz ve yüzen menü Land of Velmoria karanlık obsidiyen + antik altın + zümrüt vurgu temasıyla güncellendi.
+- Yüzen menüde boyut değiştirme (+ / − ile küçük/orta/geniş) ve tek dokunuşla simge baloncuğuna (◎) küçültüp büyütme özelliği eklendi.
+- Sürükle-bırak (❖) desteği ve v1.16'daki Daire Yürüme Modu, ulti ve oto pot ayarları korundu.
