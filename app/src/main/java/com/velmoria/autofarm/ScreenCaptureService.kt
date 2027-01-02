@@ -156,8 +156,19 @@ class ScreenCaptureService : Service() {
         virtualDisplay = display
     }
 
+    // Ekrandaki "[26] Yaratık Adı" etiketleri (ekran pikseli) ve karenin alındığı an
+    @Volatile
+    var mobLabels: List<Pair<String, android.graphics.Rect>> = emptyList()
+        private set
+
+    @Volatile
+    var mobLabelsAt = 0L
+        private set
+
+    private val mobLabelPattern = Regex("""^\s*[\[({]\s*\d{1,3}\s*[\])}]\s*\p{L}.*""")
+
     fun maybeRunOcr(nowMs: Long) {
-        if (ocrBusy || (nowMs - lastOcrMs) < 900L) return
+        if (ocrBusy || (nowMs - lastOcrMs) < 450L) return
         val copyBmp = synchronized(bitmapLock) {
             val bmp = latestBitmap ?: return
             if (bmp.isRecycled) return
@@ -170,6 +181,11 @@ class ScreenCaptureService : Service() {
         textRecognizer.process(image)
             .addOnSuccessListener { result ->
                 latestOcrText = result.text ?: ""
+                mobLabels = result.textBlocks.flatMap { it.lines }.mapNotNull { line ->
+                    val box = line.boundingBox
+                    if (box != null && mobLabelPattern.matches(line.text)) line.text to box else null
+                }
+                mobLabelsAt = nowMs
             }
             .addOnCompleteListener {
                 copyBmp.recycle()

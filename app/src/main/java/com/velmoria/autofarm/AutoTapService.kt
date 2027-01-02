@@ -136,6 +136,8 @@ class AutoTapService : AccessibilityService() {
     private var sessionStartMs = 0L
     private var busyUntilMs = 0L
     private var walkStepIndex = 0
+    private var chaseEndMs = 0L
+    private var lastMobSeenMs = 0L
     private var ultiCount = 0
     private var potCount = 0
     private var lastEnterAvgColor: Int? = null
@@ -265,6 +267,38 @@ class AutoTapService : AccessibilityService() {
                 return
             }
 
+            // Yaratık takibi: en yakın etikete doğru joystick'i it
+            if (config.walkEnabled && ocrService != null && cfg.ocrEnabled &&
+                ocrService.mobLabelsAt > chaseEndMs && now - ocrService.mobLabelsAt < 1500L
+            ) {
+                // Karakter ekranın ortasında; yaratık etiketin biraz altında
+                val cx = width / 2f
+                val cy = height / 2f
+                val wanted = cfg.targetMobNames.split(",").map { it.trim().lowercase() }.filter { it.length >= 2 }
+                val labels = ocrService.mobLabels
+                val preferred = labels.filter { label -> wanted.any { label.first.lowercase().contains(it) } }
+                val nearest = preferred.ifEmpty { labels }
+                    .map { (it.second.exactCenterX() - cx) to (it.second.exactCenterY() + height * 0.08f - cy) }
+                    .minByOrNull { kotlin.math.hypot(it.first, it.second) }
+
+                if (nearest != null) {
+                    lastMobSeenMs = now
+                    val dist = kotlin.math.hypot(nearest.first, nearest.second)
+                    if (dist > height * 0.15f) {
+                        val durationMs = (dist / height * 1400f).toLong().coerceIn(300L, 800L)
+                        val ok = chase(
+                            (cfg.walkX / 1000f) * width, (cfg.walkY / 1000f) * height,
+                            nearest.first / dist, nearest.second / dist, height * 0.11f, durationMs
+                        )
+                        chaseEndMs = now + durationMs
+                        busyUntilMs = chaseEndMs + 40L
+                        statusNote = if (ok) "$hpLabel · Yaratığa gidiyor" else "$hpLabel · Sürükleme İzin?"
+                        handler.postDelayed(this, 60L)
+                        return
+                    }
+                }
+            }
+
             // Hedef kontrolü
             val targetPresent = if (matchedMob != null) {
                 true
@@ -321,7 +355,7 @@ class AutoTapService : AccessibilityService() {
                 cfg.walkIntervalMs
             }
 
-            if (config.walkEnabled && (now - lastWalkMs >= effectiveWalkInterval)) {
+            if (config.walkEnabled && now - lastMobSeenMs > 2500L && (now - lastWalkMs >= effectiveWalkInterval)) {
                 val angleDeg = if (cfg.circleWalkMode) {
                     val circleStep = 16
                     val deg = (walkStepIndex % circleStep) * (360.0 / circleStep)
@@ -505,6 +539,8 @@ class AutoTapService : AccessibilityService() {
         lastEnterMs = 0L
         busyUntilMs = 0L
         walkStepIndex = 0
+        chaseEndMs = 0L
+        lastMobSeenMs = 0L
         ultiCount = 0
         potCount = 0
         lastEnterAvgColor = null
@@ -533,6 +569,26 @@ class AutoTapService : AccessibilityService() {
             val stroke = GestureDescription.StrokeDescription(path, 0L, 95L)
             val gesture = GestureDescription.Builder().addStroke(stroke).build()
             dispatchGesture(gesture, null, null)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    // Joystick'i hızla kenara itip süre boyunca orada tutar
+    private fun chase(x: Float, y: Float, dx: Float, dy: Float, radius: Float, durationMs: Long): Boolean {
+        return try {
+            val ex = x + dx * radius
+            val ey = y + dy * radius
+            val path = Path().apply {
+                moveTo(x, y)
+                lineTo(ex, ey)
+                repeat(30) { i ->
+                    val side = if (i % 2 == 0) 6f else -6f
+                    lineTo(ex - dy * side, ey + dx * side)
+                }
+            }
+            val stroke = GestureDescription.StrokeDescription(path, 0L, durationMs)
+            dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
         } catch (_: Exception) {
             false
         }
