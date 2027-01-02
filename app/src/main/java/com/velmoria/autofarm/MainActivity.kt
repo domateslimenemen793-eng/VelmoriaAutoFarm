@@ -245,8 +245,8 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val startX = (etHpStartX.text.toString().toFloatOrNull() ?: 340f).coerceIn(0f, 1000f)
-            val endX = (etHpEndX.text.toString().toFloatOrNull() ?: 655f).coerceIn(0f, 1000f)
+            val startX = (etHpStartX.text.toString().toFloatOrNull() ?: 370f).coerceIn(0f, 1000f)
+            val endX = (etHpEndX.text.toString().toFloatOrNull() ?: 629f).coerceIn(0f, 1000f)
             val selectedPlace = TargetPlace.entries.getOrElse(spTargetPlace.selectedItemPosition) {
                 TargetPlace.MURKMIRE
             }
@@ -287,17 +287,17 @@ class MainActivity : AppCompatActivity() {
                 attackIntervalMs = (etAttackInterval.text.toString().toLongOrNull() ?: 500L).coerceAtLeast(220L),
 
                 ultiEnabled = swUltiEnabled.isChecked,
-                ultiX = (etUltiX.text.toString().toFloatOrNull() ?: 805f).coerceIn(0f, 1000f),
-                ultiY = (etUltiY.text.toString().toFloatOrNull() ?: 570f).coerceIn(0f, 1000f),
+                ultiX = (etUltiX.text.toString().toFloatOrNull() ?: 774f).coerceIn(0f, 1000f),
+                ultiY = (etUltiY.text.toString().toFloatOrNull() ?: 629f).coerceIn(0f, 1000f),
                 ultiIntervalMs = (etUltiInterval.text.toString().toLongOrNull() ?: 4000L).coerceAtLeast(500L),
 
-                smallPotX = (etSmallPotX.text.toString().toFloatOrNull() ?: 430f).coerceIn(0f, 1000f),
-                smallPotY = (etSmallPotY.text.toString().toFloatOrNull() ?: 885f).coerceIn(0f, 1000f),
+                smallPotX = (etSmallPotX.text.toString().toFloatOrNull() ?: 400f).coerceIn(0f, 1000f),
+                smallPotY = (etSmallPotY.text.toString().toFloatOrNull() ?: 913f).coerceIn(0f, 1000f),
                 potCooldownMs = (etPotCooldown.text.toString().toLongOrNull() ?: 1800L).coerceAtLeast(600L),
 
                 hpBarStartX = minOf(startX, endX),
                 hpBarEndX = maxOf(startX, endX),
-                hpBarY = (etHpBarY.text.toString().toFloatOrNull() ?: 575f).coerceIn(0f, 1000f),
+                hpBarY = (etHpBarY.text.toString().toFloatOrNull() ?: 757f).coerceIn(0f, 1000f),
                 lootEnabled = swLootEnabled.isChecked,
                 detectLootButton = swDetectLootButton.isChecked,
                 lootX = (etLootX.text.toString().toFloatOrNull() ?: 860f).coerceIn(0f, 1000f),
@@ -308,7 +308,7 @@ class MainActivity : AppCompatActivity() {
                 reviveY = (etReviveY.text.toString().toFloatOrNull() ?: 740f).coerceIn(0f, 1000f),
                 reviveIntervalSec = (etReviveIntervalSec.text.toString().toIntOrNull() ?: 25).coerceIn(5, 3600),
                 hpThresholdPct = (etHpThresholdPct.text.toString().toIntOrNull() ?: 65).coerceIn(5, 95),
-                hpColorMode = (etHpColorMode.text.toString().toIntOrNull() ?: 1).coerceIn(0, 2),
+                hpColorMode = (etHpColorMode.text.toString().toIntOrNull() ?: 0).coerceIn(0, 2),
                 autoPotFallback = swAutoPotFallback.isChecked
             )
 
@@ -398,7 +398,7 @@ class MainActivity : AppCompatActivity() {
             walkY = prefs.getFloat("walkY", 760f).coerceIn(0f, 1000f),
             walkIntervalMs = prefs.getLong("walkIntervalMs", place.defaultIntervalMs).coerceAtLeast(350L),
             ocrEnabled = prefs.getBoolean("ocrEnabled", true),
-            stopWalkOnMobMatch = prefs.getBoolean("stopWalkOnMobMatch", true),
+            stopWalkOnMobMatch = prefs.getBoolean("stopWalkOnMobMatch", false),
             targetMobNames = prefs.getString("targetMobNames", "Giant Rat") ?: "Giant Rat",
             mobCheckEnabled = prefs.getBoolean("mobCheckEnabled", false),
             mobSampleX = prefs.getFloat("mobSampleX", 500f).coerceIn(0f, 1000f),
@@ -412,15 +412,15 @@ class MainActivity : AppCompatActivity() {
             attackY = prefs.getFloat("attackY", 780f).coerceIn(0f, 1000f),
             attackIntervalMs = prefs.getLong("attackIntervalMs", 500L).coerceAtLeast(220L),
             ultiEnabled = prefs.getBoolean("ultiEnabled", true),
-            ultiX = prefs.getFloat("ultiX", 805f).coerceIn(0f, 1000f),
-            ultiY = prefs.getFloat("ultiY", 570f).coerceIn(0f, 1000f),
+            ultiX = prefs.getFloat("ultiX", 774f).coerceIn(0f, 1000f),
+            ultiY = prefs.getFloat("ultiY", 629f).coerceIn(0f, 1000f),
             ultiIntervalMs = prefs.getLong("ultiIntervalMs", 4000L).coerceAtLeast(500L),
-            smallPotX = prefs.getFloat("smallPotX", 430f).coerceIn(0f, 1000f),
-            smallPotY = prefs.getFloat("smallPotY", 885f).coerceIn(0f, 1000f),
+            smallPotX = prefs.getFloat("smallPotX", 400f).coerceIn(0f, 1000f),
+            smallPotY = prefs.getFloat("smallPotY", 913f).coerceIn(0f, 1000f),
             potCooldownMs = prefs.getLong("potCooldownMs", 1800L).coerceAtLeast(600L),
-            hpBarStartX = prefs.getFloat("hpBarStartX", 340f).coerceIn(0f, 1000f),
-            hpBarEndX = prefs.getFloat("hpBarEndX", 655f).coerceIn(0f, 1000f),
-            hpBarY = prefs.getFloat("hpBarY", 575f).coerceIn(0f, 1000f),
+            hpBarStartX = prefs.getFloat("hpBarStartX", 370f).coerceIn(0f, 1000f),
+            hpBarEndX = prefs.getFloat("hpBarEndX", 629f).coerceIn(0f, 1000f),
+            hpBarY = prefs.getFloat("hpBarY", 757f).coerceIn(0f, 1000f),
             lootEnabled = prefs.getBoolean("lootEnabled", true),
             detectLootButton = prefs.getBoolean("detectLootButton", true),
             lootX = prefs.getFloat("lootX", 860f).coerceIn(0f, 1000f),
@@ -431,8 +431,8 @@ class MainActivity : AppCompatActivity() {
             reviveY = prefs.getFloat("reviveY", 740f).coerceIn(0f, 1000f),
             reviveIntervalSec = prefs.getInt("reviveIntervalSec", 25).coerceIn(5, 3600),
             hpThresholdPct = prefs.getInt("hpThresholdPct", 65).coerceIn(5, 95),
-            hpColorMode = prefs.getInt("hpColorMode", 1).coerceIn(0, 2),
-            autoPotFallback = prefs.getBoolean("autoPotFallback", true)
+            hpColorMode = prefs.getInt("hpColorMode", 0).coerceIn(0, 2),
+            autoPotFallback = prefs.getBoolean("autoPotFallback", false)
         )
     }
 }

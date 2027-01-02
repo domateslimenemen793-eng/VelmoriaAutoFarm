@@ -70,7 +70,7 @@ data class FarmConfig(
     val walkIntervalMs: Long = 700L,
 
     val ocrEnabled: Boolean = true,
-    val stopWalkOnMobMatch: Boolean = true,
+    val stopWalkOnMobMatch: Boolean = false,
     val targetMobNames: String = "Giant Rat",
 
     val mobCheckEnabled: Boolean = false,
@@ -88,8 +88,8 @@ data class FarmConfig(
     val attackIntervalMs: Long = 500L,
 
     val ultiEnabled: Boolean = true,
-    val ultiX: Float = 805f,
-    val ultiY: Float = 570f,
+    val ultiX: Float = 774f,
+    val ultiY: Float = 629f,
     val ultiIntervalMs: Long = 4000L,
 
     val lootDuringWalk: Boolean = true,
@@ -104,16 +104,16 @@ data class FarmConfig(
     val reviveY: Float = 740f,
     val reviveIntervalSec: Int = 25,
 
-    val smallPotX: Float = 430f,
-    val smallPotY: Float = 885f,
+    val smallPotX: Float = 400f,
+    val smallPotY: Float = 913f,
     val potCooldownMs: Long = 1800L,
 
-    val hpBarStartX: Float = 340f,
-    val hpBarEndX: Float = 655f,
-    val hpBarY: Float = 575f,
+    val hpBarStartX: Float = 370f,
+    val hpBarEndX: Float = 629f,
+    val hpBarY: Float = 757f,
     val hpThresholdPct: Int = 65,
-    val hpColorMode: Int = 1,
-    val autoPotFallback: Boolean = true
+    val hpColorMode: Int = 0,
+    val autoPotFallback: Boolean = false
 )
 
 class AutoTapService : AccessibilityService() {
@@ -141,6 +141,12 @@ class AutoTapService : AccessibilityService() {
     private var lastEnterAvgColor: Int? = null
     private val hpHistory = ArrayDeque<Int>(3)
 
+    @Suppress("DEPRECATION")
+    private fun screenMetrics(): android.util.DisplayMetrics {
+        val wm = getSystemService(WINDOW_SERVICE) as android.view.WindowManager
+        return android.util.DisplayMetrics().also { wm.defaultDisplay.getRealMetrics(it) }
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
@@ -164,7 +170,7 @@ class AutoTapService : AccessibilityService() {
             if (!isRunning) return
 
             val now = System.currentTimeMillis()
-            val metrics = resources.displayMetrics
+            val metrics = screenMetrics()
             val cfg = config
 
             if (cfg.sessionLimitMin > 0 && sessionStartMs > 0L) {
@@ -334,7 +340,7 @@ class AutoTapService : AccessibilityService() {
                 val durationMs = if (cfg.continuousWalk) 760L else 560L
                 val dispatched = dragJoystick(startX, startY, endX, endY, durationMs)
                 lastWalkMs = now
-                busyUntilMs = if (cfg.continuousWalk) now + 80L else now + durationMs + 80L
+                busyUntilMs = now + durationMs + 80L
                 statusNote = if (dispatched) {
                     val modeTag = if (cfg.circleWalkMode) "○ " else ""
                     if (cfg.continuousWalk) "$hpLabel · ▶ $modeTag${cfg.targetPlace.displayName}"

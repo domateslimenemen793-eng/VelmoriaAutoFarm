@@ -83,13 +83,19 @@ class ScreenCaptureService : Service() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         val display = virtualDisplay ?: return
-        val metrics = resources.displayMetrics
+        val metrics = screenMetrics()
         val reader = ImageReader.newInstance(metrics.widthPixels, metrics.heightPixels, PixelFormat.RGBA_8888, 2)
         reader.setOnImageAvailableListener(frameListener, null)
         display.resize(metrics.widthPixels, metrics.heightPixels, metrics.densityDpi)
         display.surface = reader.surface
         imageReader?.close()
         imageReader = reader
+    }
+
+    @Suppress("DEPRECATION")
+    private fun screenMetrics(): android.util.DisplayMetrics {
+        val wm = getSystemService(WINDOW_SERVICE) as android.view.WindowManager
+        return android.util.DisplayMetrics().also { wm.defaultDisplay.getRealMetrics(it) }
     }
 
     override fun onCreate() {
@@ -114,7 +120,7 @@ class ScreenCaptureService : Service() {
     private fun setupProjection(resultCode: Int, data: Intent) {
         releaseProjection()
 
-        val metrics = resources.displayMetrics
+        val metrics = screenMetrics()
         val width = metrics.widthPixels
         val height = metrics.heightPixels
         val density = metrics.densityDpi
