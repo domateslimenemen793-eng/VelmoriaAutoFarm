@@ -136,8 +136,14 @@ class AutoTapService : AccessibilityService() {
     private var sessionStartMs = 0L
     private var busyUntilMs = 0L
     private var walkStepIndex = 0
-    private var chaseEndMs = 0L
     private var lastMobSeenMs = 0L
+    private var hold: GestureDescription.StrokeDescription? = null
+    private var holdX = 0f
+    private var holdY = 0f
+    // Başlangıç noktasından tahmini uzaklık (yön x yürüme süresi, ms)
+    private var driftX = 0f
+    private var driftY = 0f
+    private var engaged: Pair<Float, Float>? = null
     private var ultiCount = 0
     private var potCount = 0
     private var lastEnterAvgColor: Int? = null
@@ -212,7 +218,7 @@ class AutoTapService : AccessibilityService() {
             }
 
             // 0. Ulti / Yetenek butonu (süre dolduğunda bekleme/hedef engeline takılmadan bas)
-            if (cfg.ultiEnabled && now >= busyUntilMs && (now - lastUltiMs >= jitteredInterval(cfg.ultiIntervalMs, cfg))) {
+            if (cfg.ultiEnabled && hold == null && now >= busyUntilMs && (now - lastUltiMs >= jitteredInterval(cfg.ultiIntervalMs, cfg))) {
                 val ux = (cfg.ultiX / 1000f) * width
                 val uy = (cfg.ultiY / 1000f) * height
                 val dispatched = tap(ux, uy)
@@ -267,15 +273,14 @@ class AutoTapService : AccessibilityService() {
                 return
             }
 
-            // Yaratık takibi: en yakın etikete doğru joystick'i it
-            if (config.walkEnabled && ocrService != null && cfg.ocrEnabled &&
-                ocrService.mobLabelsAt > chaseEndMs && now - ocrService.mobLabelsAt < 1500L
-            ) {
+            // Yaratık takibi: joystick basılı tutulur, yön her adımda güncellenir
+            if (config.walkEnabled && ocrService != null && cfg.ocrEnabled) {
                 // Karakter ekranın ortasında; yaratık etiketin biraz altında
                 val cx = width / 2f
                 val cy = height / 2f
+                val fresh = now - ocrService.mobLabelsAt < 900L
                 val wanted = cfg.targetMobNames.split(",").map { it.trim().lowercase() }.filter { it.length >= 2 }
-                val labels = ocrService.mobLabels
+                val labels = if (fresh) ocrService.mobLabels else emptyList()
                 val preferred = labels.filter { label -> wanted.any { label.first.lowercase().contains(it) } }
                 val nearest = preferred.ifEmpty { labels }
                     .map { (it.second.exactCenterX() - cx) to (it.second.exactCenterY() + height * 0.08f - cy) }
@@ -284,18 +289,51 @@ class AutoTapService : AccessibilityService() {
                 if (nearest != null) {
                     lastMobSeenMs = now
                     val dist = kotlin.math.hypot(nearest.first, nearest.second)
-                    if (dist > height * 0.15f) {
-                        val durationMs = (dist / height * 1400f).toLong().coerceIn(300L, 800L)
-                        val ok = chase(
-                            (cfg.walkX / 1000f) * width, (cfg.walkY / 1000f) * height,
-                            nearest.first / dist, nearest.second / dist, height * 0.11f, durationMs
-                        )
-                        chaseEndMs = now + durationMs
-                        busyUntilMs = chaseEndMs + 40L
-                        statusNote = if (ok) "$hpLabel · Yaratığa gidiyor" else "$hpLabel · Sürükleme İzin?"
+                    if (dist > height * 0.17f) {
+                        val ux = nearest.first / dist
+                        val uy = nearest.second / dist
+                        // Başlangıçtan fazla uzaklaştıracak hedefin peşine düşme
+                        val leaving = kotlin.math.hypot(driftX, driftY) > LEASH_MS && ux * driftX + uy * driftY > 0f
+                        if (!leaving) {
+                            engaged = null
+                            holdJoystick((cfg.walkX / 1000f) * width, (cfg.walkY / 1000f) * height, ux, uy, height * 0.11f)
+                            driftX += ux * HOLD_MS
+                            driftY += uy * HOLD_MS
+                            busyUntilMs = now + HOLD_MS + 10L
+                            statusNote = "$hpLabel · Yaratığa gidiyor"
+                            handler.postDelayed(this, HOLD_MS + 15L)
+                            return
+                        }
+                    } else {
+                        // Menzilde: dur ve hemen vur
+                        engaged = nearest
+                        if (hold != null) {
+                            releaseHold()
+                            lastAttackMs = 0L
+                            busyUntilMs = now + 60L
+                            handler.postDelayed(this, 65L)
+                            return
+                        }
+                    }
+                } else if (fresh) {
+                    if (hold != null) releaseHold()
+                    // Dövüşülen yaratık kayboldu: düşen eşyayı almak için yerine yürü
+                    val spot = engaged
+                    engaged = null
+                    if (spot != null) {
+                        val dist = kotlin.math.hypot(spot.first, spot.second).coerceAtLeast(1f)
+                        val ms = (dist / height * 2000f).toLong().coerceIn(250L, 600L)
+                        holdlessDrag((cfg.walkX / 1000f) * width, (cfg.walkY / 1000f) * height,
+                            spot.first / dist, spot.second / dist, height * 0.11f, ms)
+                        driftX += spot.first / dist * ms
+                        driftY += spot.second / dist * ms
+                        busyUntilMs = now + ms + 40L
+                        statusNote = "$hpLabel · Eşya alınıyor"
                         handler.postDelayed(this, 60L)
                         return
                     }
+                } else if (hold != null) {
+                    releaseHold()
                 }
             }
 
@@ -368,7 +406,8 @@ class AutoTapService : AccessibilityService() {
                     deg
                 }
 
-                val rad = Math.toRadians(angleDeg)
+                val away = kotlin.math.hypot(driftX, driftY) > LEASH_MS / 2f
+                val rad = if (away) kotlin.math.atan2(-driftY, -driftX).toDouble() else Math.toRadians(angleDeg)
                 val radiusNorm = if (cfg.continuousWalk) 72f else 56f
                 val startX = ((cfg.walkX / 1000f) * width).coerceIn(1f, width - 2f)
                 val startY = ((cfg.walkY / 1000f) * height).coerceIn(1f, height - 2f)
@@ -378,6 +417,8 @@ class AutoTapService : AccessibilityService() {
                 val durationMs = if (cfg.continuousWalk) 760L else 560L
                 val dispatched = dragJoystick(startX, startY, endX, endY, durationMs)
                 lastWalkMs = now
+                driftX += (cos(rad) * durationMs).toFloat()
+                driftY += (sin(rad) * durationMs).toFloat()
                 busyUntilMs = now + durationMs + 80L
                 statusNote = if (dispatched) {
                     val modeTag = if (cfg.circleWalkMode) "○ " else ""
@@ -539,8 +580,11 @@ class AutoTapService : AccessibilityService() {
         lastEnterMs = 0L
         busyUntilMs = 0L
         walkStepIndex = 0
-        chaseEndMs = 0L
         lastMobSeenMs = 0L
+        hold = null
+        driftX = 0f
+        driftY = 0f
+        engaged = null
         ultiCount = 0
         potCount = 0
         lastEnterAvgColor = null
@@ -550,6 +594,7 @@ class AutoTapService : AccessibilityService() {
     }
 
     fun stopLoop() {
+        releaseHold()
         isRunning = false
         sessionStartMs = 0L
         handler.removeCallbacks(loopRunnable)
@@ -564,6 +609,7 @@ class AutoTapService : AccessibilityService() {
     }
 
     private fun tap(x: Float, y: Float): Boolean {
+        hold = null
         return try {
             val path = Path().apply { moveTo(x, y) }
             val stroke = GestureDescription.StrokeDescription(path, 0L, 95L)
@@ -574,8 +620,55 @@ class AutoTapService : AccessibilityService() {
         }
     }
 
-    // Joystick'i hızla kenara itip süre boyunca orada tutar
-    private fun chase(x: Float, y: Float, dx: Float, dy: Float, radius: Float, durationMs: Long): Boolean {
+    // Parmağı kaldırmadan joystick'i verilen yönde tutar (Android 8+)
+    private fun holdJoystick(x: Float, y: Float, dx: Float, dy: Float, radius: Float) {
+        if (android.os.Build.VERSION.SDK_INT < 26) {
+            holdlessDrag(x, y, dx, dy, radius, HOLD_MS)
+            return
+        }
+        val previous = hold
+        val ex = x + dx * radius
+        val ey = y + dy * radius
+        val path = Path().apply {
+            if (previous == null) moveTo(x, y) else moveTo(holdX, holdY)
+            lineTo(ex, ey)
+            lineTo(ex + 1f, ey + 1f)
+            lineTo(ex, ey)
+        }
+        val stroke = previous?.continueStroke(path, 0L, HOLD_MS, true)
+            ?: GestureDescription.StrokeDescription(path, 0L, HOLD_MS, true)
+        hold = stroke
+        holdX = ex
+        holdY = ey
+        send(stroke)
+    }
+
+    private fun releaseHold() {
+        val previous = hold ?: return
+        hold = null
+        if (android.os.Build.VERSION.SDK_INT < 26) return
+        val path = Path().apply {
+            moveTo(holdX, holdY)
+            lineTo(holdX + 1f, holdY + 1f)
+        }
+        send(previous.continueStroke(path, 0L, 40L, false))
+    }
+
+    private fun send(stroke: GestureDescription.StrokeDescription) {
+        val callback = object : GestureResultCallback() {
+            override fun onCancelled(gestureDescription: GestureDescription?) {
+                hold = null
+            }
+        }
+        val ok = try {
+            dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), callback, handler)
+        } catch (_: Exception) {
+            false
+        }
+        if (!ok) hold = null
+    }
+
+    private fun holdlessDrag(x: Float, y: Float, dx: Float, dy: Float, radius: Float, durationMs: Long): Boolean {
         return try {
             val ex = x + dx * radius
             val ey = y + dy * radius
@@ -595,6 +688,7 @@ class AutoTapService : AccessibilityService() {
     }
 
     private fun dragJoystick(startX: Float, startY: Float, endX: Float, endY: Float, durationMs: Long): Boolean {
+        hold = null
         return try {
             val path = Path().apply {
                 moveTo(startX, startY)
@@ -614,6 +708,8 @@ class AutoTapService : AccessibilityService() {
     }
 
     companion object {
+        private const val HOLD_MS = 180L
+        private const val LEASH_MS = 3500f
         var instance: AutoTapService? = null
         var config: FarmConfig = FarmConfig()
     }
