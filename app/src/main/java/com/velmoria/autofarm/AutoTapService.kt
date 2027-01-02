@@ -158,6 +158,10 @@ class AutoTapService : AccessibilityService() {
         super.onDestroy()
     }
 
+    fun setStatusNoteFromHud(note: String) {
+        statusNote = note
+    }
+
     fun setWalkEnabledRuntime(enabled: Boolean) {
         config = config.copy(walkEnabled = enabled)
         if (!enabled) {
@@ -412,7 +416,7 @@ class AutoTapService : AccessibilityService() {
             hpHistory.clear()
             return null
         }
-        if (hpHistory.size >= 3) {
+        if (hpHistory.size >= 2) {
             hpHistory.removeFirst()
         }
         hpHistory.addLast(rawHpPct)
@@ -444,11 +448,11 @@ class AutoTapService : AccessibilityService() {
         val captureService = ScreenCaptureService.instance ?: return null
         if (cfg.hpBarEndX <= cfg.hpBarStartX) return null
 
-        val sampleCount = 13
+        val sampleCount = 20
         var activeSamples = 0
         var validSamples = 0
 
-        val yOffsets = listOf(-12f, -8f, -4f, 0f, 4f, 8f, 12f)
+        val yOffsets = listOf(-6f, -3f, 0f, 3f, 6f)
         for (i in 0 until sampleCount) {
             val frac = i.toFloat() / (sampleCount - 1).toFloat()
             val sx = cfg.hpBarStartX + (cfg.hpBarEndX - cfg.hpBarStartX) * frac
@@ -465,10 +469,10 @@ class AutoTapService : AccessibilityService() {
                 val brightness = (r + g + b) / 3
 
                 val matched = when (cfg.hpColorMode) {
-                    0 -> r >= 115 && g <= 110 && b <= 110 && (r - g) >= 35
-                    2 -> ((r >= 115 && g <= 115 && b <= 115 && (r - g) >= 35) ||
+                    0 -> r >= 120 && g <= 105 && b <= 105 && (r - g) >= 40
+                    2 -> ((r >= 120 && g <= 105 && b <= 105 && (r - g) >= 40) ||
                         (r >= 150 && g >= 95 && b <= 90))
-                    else -> brightness >= 85 && (r >= 95 || g >= 95)
+                    else -> r >= 115 && g <= 115 && b <= 115 && (r - g) >= 35 || (brightness >= 110 && r >= 120)
                 }
                 if (matched) {
                     columnFilled = true
@@ -526,7 +530,7 @@ class AutoTapService : AccessibilityService() {
     private fun tap(x: Float, y: Float): Boolean {
         return try {
             val path = Path().apply { moveTo(x, y) }
-            val stroke = GestureDescription.StrokeDescription(path, 0L, 65L)
+            val stroke = GestureDescription.StrokeDescription(path, 0L, 95L)
             val gesture = GestureDescription.Builder().addStroke(stroke).build()
             dispatchGesture(gesture, null, null)
         } catch (_: Exception) {

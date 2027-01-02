@@ -1,6 +1,8 @@
 package com.velmoria.autofarm
 
+import android.app.AlertDialog
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -15,14 +17,26 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 
 class FloatingControlService : Service() {
 
+    private enum class CalibrationTarget(val label: String) {
+        ULTI("Ulti Tuşu"),
+        HP_START("Can Barı Sol Uç"),
+        HP_END("Can Barı Sağ Uç"),
+        POT("Pot Tuşu"),
+        ATTACK("Saldırı Tuşu"),
+        LOOT("Toplama Tuşu"),
+        WALK("Joystick Merkez")
+    }
+
     private var windowManager: WindowManager? = null
     private var floatingRoot: View? = null
+    private var pickerOverlayView: View? = null
     private var layoutParams: WindowManager.LayoutParams? = null
     private val uiHandler = Handler(Looper.getMainLooper())
 
@@ -30,9 +44,9 @@ class FloatingControlService : Service() {
     private var btnWalkView: Button? = null
     private var btnToggleView: Button? = null
 
-    // 0 = Küçük (kompakt), 1 = Orta (standart), 2 = Geniş (detaylı)
     private var sizeMode = 1
     private var isMinimizedBubble = false
+    private var selectedTarget = CalibrationTarget.ULTI
 
     private val infoUpdater = object : Runnable {
         override fun run() {
@@ -52,6 +66,13 @@ class FloatingControlService : Service() {
 
             uiHandler.postDelayed(this, 280L)
         }
+    }
+
+    // Dokunuşlarla aynı ölçek: çentik ve gezinme çubuğu dahil tüm ekran
+    @Suppress("DEPRECATION")
+    private fun screenMetrics(): android.util.DisplayMetrics {
+        val wm = getSystemService(WINDOW_SERVICE) as WindowManager
+        return android.util.DisplayMetrics().also { wm.defaultDisplay.getRealMetrics(it) }
     }
 
     override fun onCreate() {
@@ -80,6 +101,252 @@ class FloatingControlService : Service() {
 
         renderCurrentView()
         uiHandler.post(infoUpdater)
+    }
+
+    private fun saveCurrentConfig() {
+        val cfg = AutoTapService.config
+        val prefs = getSharedPreferences("velmoria_farm_prefs", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putString("macroProfile", cfg.macroProfile.name)
+            .putBoolean("randomJitter", cfg.randomJitter)
+            .putLong("jitterMs", cfg.jitterMs)
+            .putInt("sessionLimitMin", cfg.sessionLimitMin)
+            .putBoolean("lootDuringWalk", cfg.lootDuringWalk)
+            .putBoolean("walkEnabled", cfg.walkEnabled)
+            .putBoolean("continuousWalk", cfg.continuousWalk)
+            .putBoolean("circleWalkMode", cfg.circleWalkMode)
+            .putString("targetPlace", cfg.targetPlace.name)
+            .putFloat("walkX", cfg.walkX)
+            .putFloat("walkY", cfg.walkY)
+            .putLong("walkIntervalMs", cfg.walkIntervalMs)
+            .putBoolean("ocrEnabled", cfg.ocrEnabled)
+            .putBoolean("stopWalkOnMobMatch", cfg.stopWalkOnMobMatch)
+            .putString("targetMobNames", cfg.targetMobNames)
+            .putBoolean("mobCheckEnabled", cfg.mobCheckEnabled)
+            .putFloat("mobSampleX", cfg.mobSampleX)
+            .putFloat("mobSampleY", cfg.mobSampleY)
+            .putInt("mobMode", cfg.mobMode)
+            .putBoolean("enterCaveEnabled", cfg.enterCaveEnabled)
+            .putFloat("enterCaveX", cfg.enterCaveX)
+            .putFloat("enterCaveY", cfg.enterCaveY)
+            .putLong("enterCaveCooldownMs", cfg.enterCaveCooldownMs)
+            .putFloat("attackX", cfg.attackX)
+            .putFloat("attackY", cfg.attackY)
+            .putLong("attackIntervalMs", cfg.attackIntervalMs)
+            .putBoolean("ultiEnabled", cfg.ultiEnabled)
+            .putFloat("ultiX", cfg.ultiX)
+            .putFloat("ultiY", cfg.ultiY)
+            .putLong("ultiIntervalMs", cfg.ultiIntervalMs)
+            .putBoolean("lootEnabled", cfg.lootEnabled)
+            .putBoolean("detectLootButton", cfg.detectLootButton)
+            .putFloat("lootX", cfg.lootX)
+            .putFloat("lootY", cfg.lootY)
+            .putLong("lootIntervalMs", cfg.lootIntervalMs)
+            .putBoolean("autoReviveEnabled", cfg.autoReviveEnabled)
+            .putFloat("reviveX", cfg.reviveX)
+            .putFloat("reviveY", cfg.reviveY)
+            .putInt("reviveIntervalSec", cfg.reviveIntervalSec)
+            .putFloat("smallPotX", cfg.smallPotX)
+            .putFloat("smallPotY", cfg.smallPotY)
+            .putLong("potCooldownMs", cfg.potCooldownMs)
+            .putFloat("hpBarStartX", cfg.hpBarStartX)
+            .putFloat("hpBarEndX", cfg.hpBarEndX)
+            .putFloat("hpBarY", cfg.hpBarY)
+            .putInt("hpThresholdPct", cfg.hpThresholdPct)
+            .putInt("hpColorMode", cfg.hpColorMode)
+            .putBoolean("autoPotFallback", cfg.autoPotFallback)
+            .apply()
+    }
+
+    private fun applyPickedCoordinate(normX: Float, normY: Float) {
+        val current = AutoTapService.config
+        val updated = when (selectedTarget) {
+            CalibrationTarget.ULTI -> current.copy(ultiX = normX, ultiY = normY, ultiEnabled = true)
+            CalibrationTarget.HP_START -> current.copy(hpBarStartX = normX, hpBarY = normY)
+            CalibrationTarget.HP_END -> current.copy(hpBarEndX = normX, hpBarY = normY)
+            CalibrationTarget.POT -> current.copy(smallPotX = normX, smallPotY = normY, autoPotFallback = false)
+            CalibrationTarget.ATTACK -> current.copy(attackX = normX, attackY = normY)
+            CalibrationTarget.LOOT -> current.copy(lootX = normX, lootY = normY, lootEnabled = true)
+            CalibrationTarget.WALK -> current.copy(walkX = normX, walkY = normY, walkEnabled = true)
+        }
+        AutoTapService.config = updated
+        saveCurrentConfig()
+        AutoTapService.instance?.setStatusNoteFromHud("${selectedTarget.label}: ${normX.toInt()},${normY.toInt()}")
+    }
+
+    private fun openQuickSettingsOverlay() {
+        val wm = windowManager ?: return
+        if (pickerOverlayView != null) {
+            closePickerOverlay()
+            return
+        }
+
+        val wasRunning = AutoTapService.instance?.isRunning == true
+        if (wasRunning) {
+            AutoTapService.instance?.stopLoop()
+            renderCurrentView()
+        }
+
+        val layoutType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        } else {
+            @Suppress("DEPRECATION")
+            WindowManager.LayoutParams.TYPE_PHONE
+        }
+
+        val overlayParams = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            layoutType,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT
+        )
+
+        val container = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#66090D14"))
+        }
+
+        val bannerBg = GradientDrawable().apply {
+            setColor(Color.parseColor("#F0141923"))
+            cornerRadius = 28f
+            setStroke(3, Color.parseColor("#E5C158"))
+        }
+
+        val topPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = bannerBg
+            setPadding(24, 18, 24, 18)
+            val lp = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            )
+            lp.topMargin = 28
+            layoutParams = lp
+        }
+
+        val tvTitle = TextView(this).apply {
+            text = "HEDEF KONUM AYARLAYICI · Seçili: ${selectedTarget.label}"
+            setTextColor(Color.parseColor("#FDE68A"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            gravity = Gravity.CENTER
+        }
+
+        val tvCoordHint = TextView(this).apply {
+            text = "Ekranda yerleştirmek istediğin düğmeye veya can barı ucuna dokun"
+            setTextColor(Color.parseColor("#E2E8F0"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            gravity = Gravity.CENTER
+            setPadding(0, 4, 0, 10)
+        }
+
+        val btnRow1 = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        val btnRow2 = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, 8, 0, 0)
+        }
+
+        fun makeTargetBtn(target: CalibrationTarget): Button {
+            val active = (selectedTarget == target)
+            return makePillButton(
+                label = target.label,
+                bgHex = if (active) "#B4891C" else "#1D2433",
+                textHex = if (active) "#FFFBEB" else "#E2E8F0",
+                strokeHex = if (active) "#F3D27A" else "#475569",
+                padH = 12,
+                padV = 6,
+                textSp = 11f
+            ) {
+                selectedTarget = target
+                closePickerOverlay()
+                openQuickSettingsOverlay()
+            }
+        }
+
+        btnRow1.addView(makeTargetBtn(CalibrationTarget.ULTI))
+        btnRow1.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(8, 1) })
+        btnRow1.addView(makeTargetBtn(CalibrationTarget.HP_START))
+        btnRow1.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(8, 1) })
+        btnRow1.addView(makeTargetBtn(CalibrationTarget.HP_END))
+        btnRow1.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(8, 1) })
+        btnRow1.addView(makeTargetBtn(CalibrationTarget.POT))
+
+        btnRow2.addView(makeTargetBtn(CalibrationTarget.ATTACK))
+        btnRow2.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(8, 1) })
+        btnRow2.addView(makeTargetBtn(CalibrationTarget.LOOT))
+        btnRow2.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(8, 1) })
+        btnRow2.addView(makeTargetBtn(CalibrationTarget.WALK))
+        btnRow2.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(12, 1) })
+
+        val btnStartNow = makePillButton(
+            label = "BAŞLAT",
+            bgHex = "#15803D",
+            textHex = "#F0FDF4",
+            strokeHex = "#4ADE80",
+            padH = 14,
+            padV = 6,
+            textSp = 11f
+        ) {
+            closePickerOverlay()
+            AutoTapService.instance?.startLoop()
+            renderCurrentView()
+        }
+
+        val btnDone = makePillButton(
+            label = "TAMAM",
+            bgHex = "#334155",
+            textHex = "#F8FAFC",
+            strokeHex = "#94A3B8",
+            padH = 14,
+            padV = 6,
+            textSp = 11f
+        ) {
+            closePickerOverlay()
+            renderCurrentView()
+        }
+
+        btnRow2.addView(btnStartNow)
+        btnRow2.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(8, 1) })
+        btnRow2.addView(btnDone)
+
+        topPanel.addView(tvTitle)
+        topPanel.addView(tvCoordHint)
+        topPanel.addView(btnRow1)
+        topPanel.addView(btnRow2)
+
+        topPanel.setOnTouchListener { _, _ -> true }
+
+        container.setOnTouchListener { _, event ->
+            if (event.action == MotionEvent.ACTION_DOWN) {
+                val w = screenMetrics().widthPixels.coerceAtLeast(1)
+                val h = screenMetrics().heightPixels.coerceAtLeast(1)
+                val nx = ((event.rawX / w.toFloat()) * 1000f).coerceIn(0f, 1000f)
+                val ny = ((event.rawY / h.toFloat()) * 1000f).coerceIn(0f, 1000f)
+                applyPickedCoordinate(nx, ny)
+                tvCoordHint.text = "Kaydedildi -> ${selectedTarget.label}: X=${nx.toInt()}, Y=${ny.toInt()}"
+                true
+            } else {
+                false
+            }
+        }
+
+        container.addView(topPanel)
+        wm.addView(container, overlayParams)
+        pickerOverlayView = container
+    }
+
+    private fun closePickerOverlay() {
+        pickerOverlayView?.let {
+            try {
+                windowManager?.removeView(it)
+            } catch (_: Exception) {
+            }
+        }
+        pickerOverlayView = null
     }
 
     private fun attachDrag(view: View) {
@@ -199,12 +466,12 @@ class FloatingControlService : Service() {
 
         val screenW = resources.displayMetrics.widthPixels
         val panelWidth = when (sizeMode) {
-            0 -> (screenW * 0.56f).toInt().coerceAtLeast(240)
-            2 -> (screenW * 0.90f).toInt().coerceAtLeast(420)
-            else -> (screenW * 0.76f).toInt().coerceAtLeast(320)
+            0 -> (screenW * 0.62f).toInt().coerceAtLeast(260)
+            2 -> (screenW * 0.92f).toInt().coerceAtLeast(440)
+            else -> (screenW * 0.80f).toInt().coerceAtLeast(340)
         }
 
-        val padH = if (sizeMode == 0) 10 else 18
+        val padH = if (sizeMode == 0) 10 else 16
         val padV = if (sizeMode == 0) 5 else 8
         val fontSp = when (sizeMode) {
             0 -> 11f
@@ -295,6 +562,18 @@ class FloatingControlService : Service() {
         }
         btnWalkView = btnWalk
 
+        val btnGear = makePillButton(
+            label = "⚙",
+            bgHex = "#1E293B",
+            textHex = "#FDE68A",
+            strokeHex = "#E5C158",
+            padH = 10,
+            padV = padV,
+            textSp = 12f
+        ) {
+            openQuickSettingsOverlay()
+        }
+
         val infoView = TextView(this).apply {
             text = AutoTapService.instance?.statusNote ?: "Hazır"
             setTextColor(Color.parseColor("#F8FAFC"))
@@ -305,10 +584,10 @@ class FloatingControlService : Service() {
         tvInfo = infoView
 
         innerRow.addView(btnToggle)
-
-        val sp1 = View(this).apply { layoutParams = LinearLayout.LayoutParams(6, 1) }
-        innerRow.addView(sp1)
+        innerRow.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(6, 1) })
         innerRow.addView(btnWalk)
+        innerRow.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(6, 1) })
+        innerRow.addView(btnGear)
 
         if (sizeMode >= 1) {
             innerRow.addView(infoView)
@@ -358,6 +637,7 @@ class FloatingControlService : Service() {
             padV = padV,
             textSp = 11f
         ) {
+            closePickerOverlay()
             AutoTapService.instance?.stopLoop()
             stopSelf()
         }
@@ -383,6 +663,7 @@ class FloatingControlService : Service() {
 
     override fun onDestroy() {
         uiHandler.removeCallbacks(infoUpdater)
+        closePickerOverlay()
         tvInfo = null
         btnWalkView = null
         btnToggleView = null

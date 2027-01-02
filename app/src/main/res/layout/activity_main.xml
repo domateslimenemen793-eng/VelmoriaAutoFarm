@@ -39,7 +39,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="v2.02 · Can Algılama &amp; Ulti Tetikleme Kesin Düzeltme"
+                    android:text="v2.04 · Yüzen Ayar &amp; Hedef Nokta Seçici"
                     android:textColor="#E5C158"
                     android:textSize="13sp" />
 
@@ -565,7 +565,7 @@
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="805"
+                        android:text="855"
                         android:textColor="#F8FAFC" />
 
                     <EditText
@@ -578,7 +578,7 @@
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="570"
+                        android:text="535"
                         android:textColor="#F8FAFC" />
 
                     <EditText
@@ -590,7 +590,7 @@
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="4000"
+                        android:text="2500"
                         android:textColor="#F8FAFC" />
                 </LinearLayout>
 
@@ -748,7 +748,7 @@
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="430"
+                        android:text="448"
                         android:textColor="#F8FAFC" />
 
                     <EditText
@@ -761,7 +761,7 @@
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="885"
+                        android:text="882"
                         android:textColor="#F8FAFC" />
 
                     <EditText
@@ -801,7 +801,7 @@
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="340"
+                        android:text="445"
                         android:textColor="#F8FAFC" />
 
                     <EditText
@@ -814,7 +814,7 @@
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="655"
+                        android:text="555"
                         android:textColor="#F8FAFC" />
 
                     <EditText
@@ -827,7 +827,7 @@
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="575"
+                        android:text="645"
                         android:textColor="#F8FAFC" />
 
                     <EditText

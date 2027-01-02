@@ -11,7 +11,7 @@ android {
         applicationId = "com.velmoria.autofarm"
         minSdk = 24
         targetSdk = 34
-        versionCode = 22
+        versionCode = 24
         versionName = "1.18-Redmi13C-HpUltiFix"
     }
 
