@@ -49,7 +49,18 @@ enum class TargetPlace(
     CUSTOM("Özel Desen (8 Yön)", 700L, listOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0))
 }
 
+enum class MacroProfile(val displayName: String) {
+    CUSTOM("Özel Ayarlar"),
+    AGGRESSIVE_FARM("Agresif Farm (Hızlı Saldırı + Daire)"),
+    SAFE_SURVIVAL("Güvenli Hayatta Kalma (Erken Pot + Ulti)"),
+    PATROL_ONLY("Sadece Devriye / Yürüyüş")
+}
+
 data class FarmConfig(
+    val macroProfile: MacroProfile = MacroProfile.CUSTOM,
+    val randomJitter: Boolean = true,
+    val jitterMs: Long = 140L,
+    val sessionLimitMin: Int = 0,
     val walkEnabled: Boolean = true,
     val continuousWalk: Boolean = true,
     val circleWalkMode: Boolean = true,
@@ -77,17 +88,29 @@ data class FarmConfig(
     val attackIntervalMs: Long = 500L,
 
     val ultiEnabled: Boolean = true,
-    val ultiX: Float = 760f,
-    val ultiY: Float = 560f,
-    val ultiIntervalMs: Long = 2200L,
+    val ultiX: Float = 805f,
+    val ultiY: Float = 570f,
+    val ultiIntervalMs: Long = 4000L,
+
+    val lootDuringWalk: Boolean = true,
+    val lootEnabled: Boolean = true,
+    val detectLootButton: Boolean = true,
+    val lootX: Float = 860f,
+    val lootY: Float = 690f,
+    val lootIntervalMs: Long = 1400L,
+
+    val autoReviveEnabled: Boolean = false,
+    val reviveX: Float = 500f,
+    val reviveY: Float = 740f,
+    val reviveIntervalSec: Int = 25,
 
     val smallPotX: Float = 430f,
     val smallPotY: Float = 885f,
     val potCooldownMs: Long = 1800L,
 
-    val hpBarStartX: Float = 438f,
-    val hpBarEndX: Float = 562f,
-    val hpBarY: Float = 682f,
+    val hpBarStartX: Float = 340f,
+    val hpBarEndX: Float = 655f,
+    val hpBarY: Float = 575f,
     val hpThresholdPct: Int = 65,
     val autoPotFallback: Boolean = true
 )
@@ -106,6 +129,10 @@ class AutoTapService : AccessibilityService() {
     private var lastUltiMs = 0L
     private var lastPotMs = 0L
     private var lastEnterMs = 0L
+    private var lastLootMs = 0L
+    private var lastLootRegionColor: Int? = null
+    private var lastReviveMs = 0L
+    private var sessionStartMs = 0L
     private var busyUntilMs = 0L
     private var walkStepIndex = 0
     private var ultiCount = 0
@@ -137,13 +164,27 @@ class AutoTapService : AccessibilityService() {
 
             val now = System.currentTimeMillis()
             val metrics = resources.displayMetrics
+            val cfg = config
+
+            if (cfg.sessionLimitMin > 0 && sessionStartMs > 0L) {
+                val limitMs = cfg.sessionLimitMin * 60_000L
+                if ((now - sessionStartMs) >= limitMs) {
+                    stopLoop()
+                    statusNote = "Süre doldu (${cfg.sessionLimitMin}dk)"
+                    return
+                }
+            }
             val width = metrics.widthPixels.toFloat()
             val height = metrics.heightPixels.toFloat()
             val cfg = config
 
             val rawHpPct = estimateHpPercentage(cfg)
             val hpPct = updateSmoothedHp(rawHpPct)
-            val hpLabel = if (hpPct != null) "Can %$hpPct" else "Can ?"
+            val hpLabel = when {
+                hpPct != null -> "Can %$hpPct"
+                cfg.autoPotFallback -> "Can Oto"
+                else -> "Can ?"
+            }
 
             val ocrService = ScreenCaptureService.instance
             val matchedMob = if (cfg.ocrEnabled && ocrService != null) {
@@ -156,6 +197,22 @@ class AutoTapService : AccessibilityService() {
             if (matchedMob != null && cfg.stopWalkOnMobMatch && config.walkEnabled) {
                 config = config.copy(walkEnabled = false)
                 statusNote = "OCR: $matchedMob · Durdu"
+            }
+
+            // 0. Ulti / Yetenek butonu (süre dolduğunda bekleme/hedef engeline takılmadan bas)
+            if (cfg.ultiEnabled && (now - lastUltiMs >= jitteredInterval(cfg.ultiIntervalMs, cfg))) {
+                val ux = (cfg.ultiX / 1000f) * width
+                val uy = (cfg.ultiY / 1000f) * height
+                val dispatched = tap(ux, uy)
+                lastUltiMs = now
+                if (dispatched) {
+                    ultiCount++
+                    statusNote = "$hpLabel · Ulti #$ultiCount"
+                } else {
+                    statusNote = "$hpLabel · Ulti İzin?"
+                }
+                handler.postDelayed(this, 65L)
+                return
             }
 
             if (now < busyUntilMs) {
@@ -179,11 +236,11 @@ class AutoTapService : AccessibilityService() {
             if (shouldPot && (now - lastPotMs >= effectivePotCooldown)) {
                 val ok = tap((cfg.smallPotX / 1000f) * width, (cfg.smallPotY / 1000f) * height)
                 lastPotMs = now
-                busyUntilMs = now + 110L
+                busyUntilMs = now + 100L
                 if (ok) potCount++
                 val tag = if (hpPct != null) "%$hpPct" else "Oto"
                 statusNote = if (ok) "Pot #$potCount ($tag)" else "Pot hatası"
-                handler.postDelayed(this, 70L)
+                handler.postDelayed(this, 65L)
                 return
             }
 
@@ -191,9 +248,9 @@ class AutoTapService : AccessibilityService() {
             if (cfg.enterCaveEnabled && (now - lastEnterMs >= cfg.enterCaveCooldownMs) && isEnterButtonVisible(cfg)) {
                 val ok = tap((cfg.enterCaveX / 1000f) * width, (cfg.enterCaveY / 1000f) * height)
                 lastEnterMs = now
-                busyUntilMs = now + 140L
+                busyUntilMs = now + 120L
                 statusNote = if (ok) "Giriş tıklandı" else "Giriş hatası"
-                handler.postDelayed(this, 80L)
+                handler.postDelayed(this, 70L)
                 return
             }
 
@@ -206,19 +263,33 @@ class AutoTapService : AccessibilityService() {
                 isTargetIndicatorPresent(cfg)
             }
 
-            // 3. Ulti / Yetenek butonu (süre dolduğunda tekrar tekrar basabilmesi için ayrı kontrol)
-            if (cfg.ultiEnabled && targetPresent && (now - lastUltiMs >= cfg.ultiIntervalMs)) {
-                val dispatched = tap((cfg.ultiX / 1000f) * width, (cfg.ultiY / 1000f) * height)
-                lastUltiMs = now
-                busyUntilMs = now + 110L
-                if (dispatched) ultiCount++
-                statusNote = if (dispatched) "$hpLabel · Ulti #$ultiCount" else "$hpLabel · Ulti İzin?"
+            // 3b. Oto Toplama (Loot) - Yürüyüş modunda ve/veya toplama tuşu algılandığında
+            val activeByWalkMode = config.walkEnabled && cfg.lootDuringWalk
+            val lootActive = cfg.lootEnabled || activeByWalkMode
+            val lootButtonDetected = if (cfg.detectLootButton) isLootButtonPresent(cfg, ocrService?.latestOcrText.orEmpty()) else true
+            if (lootActive && lootButtonDetected && (now - lastLootMs >= jitteredInterval(cfg.lootIntervalMs, cfg))) {
+                val ok = tap((cfg.lootX / 1000f) * width, (cfg.lootY / 1000f) * height)
+                lastLootMs = now
+                busyUntilMs = now + 80L
+                val modeTag = if (activeByWalkMode) "Yürü+Topla" else "Topla"
+                if (ok) statusNote = "$hpLabel · $modeTag"
+                handler.postDelayed(this, 65L)
+                return
+            }
+
+            // 3c. Periyodik Dirilme / Yeniden Doğma
+            val reviveIntervalMs = cfg.reviveIntervalSec.coerceAtLeast(5) * 1000L
+            if (cfg.autoReviveEnabled && (now - lastReviveMs >= reviveIntervalMs)) {
+                val ok = tap((cfg.reviveX / 1000f) * width, (cfg.reviveY / 1000f) * height)
+                lastReviveMs = now
+                busyUntilMs = now + 120L
+                if (ok) statusNote = "$hpLabel · Dirilme"
                 handler.postDelayed(this, 70L)
                 return
             }
 
             // 4. Saldırı butonu
-            if (targetPresent && (now - lastAttackMs >= cfg.attackIntervalMs)) {
+            if (targetPresent && (now - lastAttackMs >= jitteredInterval(cfg.attackIntervalMs, cfg))) {
                 val dispatched = tap((cfg.attackX / 1000f) * width, (cfg.attackY / 1000f) * height)
                 lastAttackMs = now
                 busyUntilMs = now + 90L
@@ -294,6 +365,28 @@ class AutoTapService : AccessibilityService() {
         return null
     }
 
+    private fun isLootButtonPresent(cfg: FarmConfig, ocrText: String): Boolean {
+        val lower = ocrText.lowercase()
+        val hasLootKeyword = listOf("loot", "collect", "pick", "topla", "al", "item", "drop").any { lower.contains(it) }
+        if (hasLootKeyword) return true
+
+        val captureService = ScreenCaptureService.instance ?: return true
+        val avgPixel = captureService.sampleAverageNormalizedColor(cfg.lootX, cfg.lootY) ?: return true
+        val r = Color.red(avgPixel)
+        val g = Color.green(avgPixel)
+        val b = Color.blue(avgPixel)
+        val brightness = (r + g + b) / 3
+        val spread = max(r, max(g, b)) - minOf(r, minOf(g, b))
+
+        val prev = lastLootRegionColor
+        lastLootRegionColor = avgPixel
+        val changed = prev != null && (
+            abs(Color.red(prev) - r) + abs(Color.green(prev) - g) + abs(Color.blue(prev) - b) > 45
+        )
+
+        return (brightness >= 95 && (spread >= 24 || brightness >= 165)) || changed
+    }
+
     private fun isTargetIndicatorPresent(cfg: FarmConfig): Boolean {
         val captureService = ScreenCaptureService.instance ?: return true
         val avgPixel = captureService.sampleAverageNormalizedColor(cfg.mobSampleX, cfg.mobSampleY) ?: return true
@@ -309,8 +402,7 @@ class AutoTapService : AccessibilityService() {
 
     private fun updateSmoothedHp(rawHpPct: Int?): Int? {
         if (rawHpPct == null) {
-            hpHistory.clear()
-            return null
+            return if (hpHistory.isNotEmpty()) hpHistory.average().roundToInt() else null
         }
         if (hpHistory.size >= 3) {
             hpHistory.removeFirst()
@@ -344,28 +436,47 @@ class AutoTapService : AccessibilityService() {
         val captureService = ScreenCaptureService.instance ?: return null
         if (cfg.hpBarEndX <= cfg.hpBarStartX) return null
 
-        val sampleCount = 11
+        val sampleCount = 13
         var activeSamples = 0
         var validSamples = 0
 
+        val yOffsets = listOf(-12f, -8f, -4f, 0f, 4f, 8f, 12f)
         for (i in 0 until sampleCount) {
             val frac = i.toFloat() / (sampleCount - 1).toFloat()
             val sx = cfg.hpBarStartX + (cfg.hpBarEndX - cfg.hpBarStartX) * frac
-            val pixel = captureService.sampleNormalizedPixel(sx, cfg.hpBarY) ?: continue
-            validSamples++
+            var columnFilled = false
+            var columnValid = false
 
-            val r = Color.red(pixel)
-            val g = Color.green(pixel)
-            val b = Color.blue(pixel)
+            for (dy in yOffsets) {
+                val sy = (cfg.hpBarY + dy).coerceIn(0f, 1000f)
+                val pixel = captureService.sampleNormalizedPixel(sx, sy) ?: continue
+                columnValid = true
+                val r = Color.red(pixel)
+                val g = Color.green(pixel)
+                val b = Color.blue(pixel)
+                val brightness = (r + g + b) / 3
 
-            val isRedHp = r >= 135 && g <= 95 && b <= 95 && (r - g) >= 55 && (r - b) >= 55
-            if (isRedHp) {
-                activeSamples++
+                val matched = when (cfg.hpColorMode) {
+                    0 -> r >= 115 && g <= 110 && b <= 110 && (r - g) >= 35
+                    2 -> ((r >= 115 && g <= 115 && b <= 115 && (r - g) >= 35) ||
+                        (r >= 150 && g >= 95 && b <= 90))
+                    else -> brightness >= 85 && (r >= 95 || g >= 95)
+                }
+                if (matched) {
+                    columnFilled = true
+                    break
+                }
+            }
+
+            if (columnValid) {
+                validSamples++
+                if (columnFilled) {
+                    activeSamples++
+                }
             }
         }
 
-        // Hiç kırmızı yoksa can barı görünmüyor demektir (%0 sayma)
-        if (validSamples < (sampleCount / 2) || activeSamples == 0) return null
+        if (validSamples < 3) return null
         return ((activeSamples.toFloat() / validSamples.toFloat()) * 100f).roundToInt().coerceIn(0, 100)
     }
 
@@ -373,6 +484,7 @@ class AutoTapService : AccessibilityService() {
         if (isRunning) return
         handler.removeCallbacks(loopRunnable)
         isRunning = true
+        sessionStartMs = System.currentTimeMillis()
         lastAttackMs = 0L
         lastWalkMs = 0L
         lastUltiMs = 0L
@@ -390,9 +502,16 @@ class AutoTapService : AccessibilityService() {
 
     fun stopLoop() {
         isRunning = false
+        sessionStartMs = 0L
         handler.removeCallbacks(loopRunnable)
         busyUntilMs = 0L
         statusNote = "Durduruldu"
+    }
+
+    private fun jitteredInterval(baseMs: Long, cfg: FarmConfig): Long {
+        if (!cfg.randomJitter || cfg.jitterMs <= 0L) return baseMs
+        val delta = kotlin.random.Random.nextLong(-cfg.jitterMs, cfg.jitterMs + 1L)
+        return (baseMs + delta).coerceAtLeast(180L)
     }
 
     private fun tap(x: Float, y: Float): Boolean {

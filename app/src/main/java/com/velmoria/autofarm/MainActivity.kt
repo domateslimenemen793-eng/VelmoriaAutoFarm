@@ -41,6 +41,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        val spMacroProfile = findViewById<Spinner>(R.id.spMacroProfile)
+        val swRandomJitter = findViewById<MaterialSwitch>(R.id.swRandomJitter)
+        val etJitterMs = findViewById<EditText>(R.id.etJitterMs)
+        val etSessionLimitMin = findViewById<EditText>(R.id.etSessionLimitMin)
+        val swLootDuringWalk = findViewById<MaterialSwitch>(R.id.swLootDuringWalk)
         val swWalkEnabled = findViewById<MaterialSwitch>(R.id.swWalkEnabled)
         val swContinuousWalk = findViewById<MaterialSwitch>(R.id.swContinuousWalk)
         val swCircleWalkMode = findViewById<MaterialSwitch>(R.id.swCircleWalkMode)
@@ -79,17 +84,35 @@ class MainActivity : AppCompatActivity() {
         val etHpStartX = findViewById<EditText>(R.id.etHpStartX)
         val etHpEndX = findViewById<EditText>(R.id.etHpEndX)
         val etHpBarY = findViewById<EditText>(R.id.etHpBarY)
+        val swLootEnabled = findViewById<MaterialSwitch>(R.id.swLootEnabled)
+        val swDetectLootButton = findViewById<MaterialSwitch>(R.id.swDetectLootButton)
+        val etLootX = findViewById<EditText>(R.id.etLootX)
+        val etLootY = findViewById<EditText>(R.id.etLootY)
+        val etLootInterval = findViewById<EditText>(R.id.etLootInterval)
+        val swAutoReviveEnabled = findViewById<MaterialSwitch>(R.id.swAutoReviveEnabled)
+        val etReviveX = findViewById<EditText>(R.id.etReviveX)
+        val etReviveY = findViewById<EditText>(R.id.etReviveY)
+        val etReviveIntervalSec = findViewById<EditText>(R.id.etReviveIntervalSec)
         val etHpThresholdPct = findViewById<EditText>(R.id.etHpThresholdPct)
         val swAutoPotFallback = findViewById<MaterialSwitch>(R.id.swAutoPotFallback)
+        val etHpColorMode = findViewById<EditText>(R.id.etHpColorMode)
 
         tvStatus = findViewById(R.id.tvStatus)
 
         val placeNames = TargetPlace.entries.map { it.displayName }
         spTargetPlace.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, placeNames)
 
+        val profileNames = MacroProfile.entries.map { it.displayName }
+        spMacroProfile.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, profileNames)
+
         val savedCfg = loadConfigFromPrefs()
         AutoTapService.config = savedCfg
 
+        spMacroProfile.setSelection(MacroProfile.entries.indexOf(savedCfg.macroProfile).coerceAtLeast(0))
+        swRandomJitter.isChecked = savedCfg.randomJitter
+        etJitterMs.setText(savedCfg.jitterMs.toString())
+        etSessionLimitMin.setText(savedCfg.sessionLimitMin.toString())
+        swLootDuringWalk.isChecked = savedCfg.lootDuringWalk
         swWalkEnabled.isChecked = savedCfg.walkEnabled
         swContinuousWalk.isChecked = savedCfg.continuousWalk
         swCircleWalkMode.isChecked = savedCfg.circleWalkMode
@@ -129,7 +152,55 @@ class MainActivity : AppCompatActivity() {
         etHpEndX.setText(savedCfg.hpBarEndX.toInt().toString())
         etHpBarY.setText(savedCfg.hpBarY.toInt().toString())
         etHpThresholdPct.setText(savedCfg.hpThresholdPct.toString())
+        swLootEnabled.isChecked = savedCfg.lootEnabled
+        swDetectLootButton.isChecked = savedCfg.detectLootButton
+        etLootX.setText(savedCfg.lootX.toInt().toString())
+        etLootY.setText(savedCfg.lootY.toInt().toString())
+        etLootInterval.setText(savedCfg.lootIntervalMs.toString())
+        swAutoReviveEnabled.isChecked = savedCfg.autoReviveEnabled
+        etReviveX.setText(savedCfg.reviveX.toInt().toString())
+        etReviveY.setText(savedCfg.reviveY.toInt().toString())
+        etReviveIntervalSec.setText(savedCfg.reviveIntervalSec.toString())
         swAutoPotFallback.isChecked = savedCfg.autoPotFallback
+        etHpColorMode.setText(savedCfg.hpColorMode.toString())
+
+        var firstProfileTrigger = true
+        spMacroProfile.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (firstProfileTrigger) {
+                    firstProfileTrigger = false
+                    return
+                }
+                when (MacroProfile.entries.getOrElse(position) { MacroProfile.CUSTOM }) {
+                    MacroProfile.AGGRESSIVE_FARM -> {
+                        swWalkEnabled.isChecked = true
+                        swContinuousWalk.isChecked = true
+                        swCircleWalkMode.isChecked = true
+                        etAttackInterval.setText("350")
+                        etUltiInterval.setText("2800")
+                        etHpThresholdPct.setText("65")
+                    }
+                    MacroProfile.SAFE_SURVIVAL -> {
+                        swWalkEnabled.isChecked = true
+                        swContinuousWalk.isChecked = false
+                        swCircleWalkMode.isChecked = true
+                        etAttackInterval.setText("600")
+                        etUltiInterval.setText("4500")
+                        etHpThresholdPct.setText("80")
+                        swAutoPotFallback.isChecked = true
+                    }
+                    MacroProfile.PATROL_ONLY -> {
+                        swWalkEnabled.isChecked = true
+                        swContinuousWalk.isChecked = true
+                        swCircleWalkMode.isChecked = true
+                        swUltiEnabled.isChecked = false
+                        etAttackInterval.setText("999999")
+                    }
+                    MacroProfile.CUSTOM -> Unit
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
 
         var firstSpinnerTrigger = true
         spTargetPlace.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -174,13 +245,21 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val startX = (etHpStartX.text.toString().toFloatOrNull() ?: 438f).coerceIn(0f, 1000f)
-            val endX = (etHpEndX.text.toString().toFloatOrNull() ?: 562f).coerceIn(0f, 1000f)
+            val startX = (etHpStartX.text.toString().toFloatOrNull() ?: 340f).coerceIn(0f, 1000f)
+            val endX = (etHpEndX.text.toString().toFloatOrNull() ?: 655f).coerceIn(0f, 1000f)
             val selectedPlace = TargetPlace.entries.getOrElse(spTargetPlace.selectedItemPosition) {
                 TargetPlace.MURKMIRE
             }
 
+            val selectedProfile = MacroProfile.entries.getOrElse(spMacroProfile.selectedItemPosition) {
+                MacroProfile.CUSTOM
+            }
             val cfg = FarmConfig(
+                macroProfile = selectedProfile,
+                randomJitter = swRandomJitter.isChecked,
+                jitterMs = (etJitterMs.text.toString().toLongOrNull() ?: 140L).coerceIn(0L, 1500L),
+                sessionLimitMin = (etSessionLimitMin.text.toString().toIntOrNull() ?: 0).coerceIn(0, 1440),
+                lootDuringWalk = swLootDuringWalk.isChecked,
                 walkEnabled = swWalkEnabled.isChecked,
                 continuousWalk = swContinuousWalk.isChecked,
                 circleWalkMode = swCircleWalkMode.isChecked,
@@ -208,9 +287,9 @@ class MainActivity : AppCompatActivity() {
                 attackIntervalMs = (etAttackInterval.text.toString().toLongOrNull() ?: 500L).coerceAtLeast(220L),
 
                 ultiEnabled = swUltiEnabled.isChecked,
-                ultiX = (etUltiX.text.toString().toFloatOrNull() ?: 760f).coerceIn(0f, 1000f),
-                ultiY = (etUltiY.text.toString().toFloatOrNull() ?: 560f).coerceIn(0f, 1000f),
-                ultiIntervalMs = (etUltiInterval.text.toString().toLongOrNull() ?: 2200L).coerceAtLeast(500L),
+                ultiX = (etUltiX.text.toString().toFloatOrNull() ?: 805f).coerceIn(0f, 1000f),
+                ultiY = (etUltiY.text.toString().toFloatOrNull() ?: 570f).coerceIn(0f, 1000f),
+                ultiIntervalMs = (etUltiInterval.text.toString().toLongOrNull() ?: 4000L).coerceAtLeast(500L),
 
                 smallPotX = (etSmallPotX.text.toString().toFloatOrNull() ?: 430f).coerceIn(0f, 1000f),
                 smallPotY = (etSmallPotY.text.toString().toFloatOrNull() ?: 885f).coerceIn(0f, 1000f),
@@ -218,8 +297,18 @@ class MainActivity : AppCompatActivity() {
 
                 hpBarStartX = minOf(startX, endX),
                 hpBarEndX = maxOf(startX, endX),
-                hpBarY = (etHpBarY.text.toString().toFloatOrNull() ?: 682f).coerceIn(0f, 1000f),
+                hpBarY = (etHpBarY.text.toString().toFloatOrNull() ?: 575f).coerceIn(0f, 1000f),
+                lootEnabled = swLootEnabled.isChecked,
+                detectLootButton = swDetectLootButton.isChecked,
+                lootX = (etLootX.text.toString().toFloatOrNull() ?: 860f).coerceIn(0f, 1000f),
+                lootY = (etLootY.text.toString().toFloatOrNull() ?: 690f).coerceIn(0f, 1000f),
+                lootIntervalMs = (etLootInterval.text.toString().toLongOrNull() ?: 1400L).coerceAtLeast(300L),
+                autoReviveEnabled = swAutoReviveEnabled.isChecked,
+                reviveX = (etReviveX.text.toString().toFloatOrNull() ?: 500f).coerceIn(0f, 1000f),
+                reviveY = (etReviveY.text.toString().toFloatOrNull() ?: 740f).coerceIn(0f, 1000f),
+                reviveIntervalSec = (etReviveIntervalSec.text.toString().toIntOrNull() ?: 25).coerceIn(5, 3600),
                 hpThresholdPct = (etHpThresholdPct.text.toString().toIntOrNull() ?: 65).coerceIn(5, 95),
+                hpColorMode = (etHpColorMode.text.toString().toIntOrNull() ?: 1).coerceIn(0, 2),
                 autoPotFallback = swAutoPotFallback.isChecked
             )
 
@@ -239,6 +328,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun saveConfigToPrefs(cfg: FarmConfig) {
         prefs.edit()
+            .putString("macroProfile", cfg.macroProfile.name)
+            .putBoolean("randomJitter", cfg.randomJitter)
+            .putLong("jitterMs", cfg.jitterMs)
+            .putInt("sessionLimitMin", cfg.sessionLimitMin)
+            .putBoolean("lootDuringWalk", cfg.lootDuringWalk)
             .putBoolean("walkEnabled", cfg.walkEnabled)
             .putBoolean("continuousWalk", cfg.continuousWalk)
             .putBoolean("circleWalkMode", cfg.circleWalkMode)
@@ -270,7 +364,17 @@ class MainActivity : AppCompatActivity() {
             .putFloat("hpBarStartX", cfg.hpBarStartX)
             .putFloat("hpBarEndX", cfg.hpBarEndX)
             .putFloat("hpBarY", cfg.hpBarY)
+            .putBoolean("lootEnabled", cfg.lootEnabled)
+            .putBoolean("detectLootButton", cfg.detectLootButton)
+            .putFloat("lootX", cfg.lootX)
+            .putFloat("lootY", cfg.lootY)
+            .putLong("lootIntervalMs", cfg.lootIntervalMs)
+            .putBoolean("autoReviveEnabled", cfg.autoReviveEnabled)
+            .putFloat("reviveX", cfg.reviveX)
+            .putFloat("reviveY", cfg.reviveY)
+            .putInt("reviveIntervalSec", cfg.reviveIntervalSec)
             .putInt("hpThresholdPct", cfg.hpThresholdPct)
+            .putInt("hpColorMode", cfg.hpColorMode)
             .putBoolean("autoPotFallback", cfg.autoPotFallback)
             .apply()
     }
@@ -278,7 +382,14 @@ class MainActivity : AppCompatActivity() {
     private fun loadConfigFromPrefs(): FarmConfig {
         val placeName = prefs.getString("targetPlace", TargetPlace.MURKMIRE.name)
         val place = TargetPlace.entries.firstOrNull { it.name == placeName } ?: TargetPlace.MURKMIRE
+        val profileName = prefs.getString("macroProfile", MacroProfile.CUSTOM.name)
+        val profile = MacroProfile.entries.firstOrNull { it.name == profileName } ?: MacroProfile.CUSTOM
         return FarmConfig(
+            macroProfile = profile,
+            randomJitter = prefs.getBoolean("randomJitter", true),
+            jitterMs = prefs.getLong("jitterMs", 140L).coerceIn(0L, 1500L),
+            sessionLimitMin = prefs.getInt("sessionLimitMin", 0).coerceIn(0, 1440),
+            lootDuringWalk = prefs.getBoolean("lootDuringWalk", true),
             walkEnabled = prefs.getBoolean("walkEnabled", true),
             continuousWalk = prefs.getBoolean("continuousWalk", true),
             circleWalkMode = prefs.getBoolean("circleWalkMode", true),
@@ -301,16 +412,26 @@ class MainActivity : AppCompatActivity() {
             attackY = prefs.getFloat("attackY", 780f).coerceIn(0f, 1000f),
             attackIntervalMs = prefs.getLong("attackIntervalMs", 500L).coerceAtLeast(220L),
             ultiEnabled = prefs.getBoolean("ultiEnabled", true),
-            ultiX = prefs.getFloat("ultiX", 760f).coerceIn(0f, 1000f),
-            ultiY = prefs.getFloat("ultiY", 560f).coerceIn(0f, 1000f),
-            ultiIntervalMs = prefs.getLong("ultiIntervalMs", 2200L).coerceAtLeast(500L),
+            ultiX = prefs.getFloat("ultiX", 805f).coerceIn(0f, 1000f),
+            ultiY = prefs.getFloat("ultiY", 570f).coerceIn(0f, 1000f),
+            ultiIntervalMs = prefs.getLong("ultiIntervalMs", 4000L).coerceAtLeast(500L),
             smallPotX = prefs.getFloat("smallPotX", 430f).coerceIn(0f, 1000f),
             smallPotY = prefs.getFloat("smallPotY", 885f).coerceIn(0f, 1000f),
             potCooldownMs = prefs.getLong("potCooldownMs", 1800L).coerceAtLeast(600L),
-            hpBarStartX = prefs.getFloat("hpBarStartX", 438f).coerceIn(0f, 1000f),
-            hpBarEndX = prefs.getFloat("hpBarEndX", 562f).coerceIn(0f, 1000f),
-            hpBarY = prefs.getFloat("hpBarY", 682f).coerceIn(0f, 1000f),
+            hpBarStartX = prefs.getFloat("hpBarStartX", 340f).coerceIn(0f, 1000f),
+            hpBarEndX = prefs.getFloat("hpBarEndX", 655f).coerceIn(0f, 1000f),
+            hpBarY = prefs.getFloat("hpBarY", 575f).coerceIn(0f, 1000f),
+            lootEnabled = prefs.getBoolean("lootEnabled", true),
+            detectLootButton = prefs.getBoolean("detectLootButton", true),
+            lootX = prefs.getFloat("lootX", 860f).coerceIn(0f, 1000f),
+            lootY = prefs.getFloat("lootY", 690f).coerceIn(0f, 1000f),
+            lootIntervalMs = prefs.getLong("lootIntervalMs", 1400L).coerceAtLeast(300L),
+            autoReviveEnabled = prefs.getBoolean("autoReviveEnabled", false),
+            reviveX = prefs.getFloat("reviveX", 500f).coerceIn(0f, 1000f),
+            reviveY = prefs.getFloat("reviveY", 740f).coerceIn(0f, 1000f),
+            reviveIntervalSec = prefs.getInt("reviveIntervalSec", 25).coerceIn(5, 3600),
             hpThresholdPct = prefs.getInt("hpThresholdPct", 65).coerceIn(5, 95),
+            hpColorMode = prefs.getInt("hpColorMode", 1).coerceIn(0, 2),
             autoPotFallback = prefs.getBoolean("autoPotFallback", true)
         )
     }

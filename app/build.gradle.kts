@@ -11,8 +11,8 @@ android {
         applicationId = "com.velmoria.autofarm"
         minSdk = 24
         targetSdk = 34
-        versionCode = 18
-        versionName = "1.17-Velmoria-Theme-HUD"
+        versionCode = 22
+        versionName = "1.18-Redmi13C-HpUltiFix"
     }
 
     compileOptions {

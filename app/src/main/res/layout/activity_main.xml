@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:app="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#0B0E14"
@@ -11,6 +11,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <!-- Header Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -31,27 +32,118 @@
                     android:layout_height="wrap_content"
                     android:text="LAND OF VELMORIA FARM"
                     android:textColor="#F8FAFC"
-                    android:textSize="21sp"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="v1.17 · Land of Velmoria Teması &amp; Esnek Yüzen Menü"
-                    android:textColor="#94A3B8"
+                    android:text="v2.02 · Can Algılama &amp; Ulti Tetikleme Kesin Düzeltme"
+                    android:textColor="#E5C158"
                     android:textSize="13sp" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Not: Gerçek harita veya yaratık konumu navigasyonu yapmaz; OCR metin okuma, ekran rengi ve joystick sürükleme/dokunma kurallarıyla çalışır."
+                    android:text="Hazır profiller, rastgele gecikme sapması, toplama/dirilme aksiyonları, oturum sayacı ve özelleştirilebilir yüzen HUD içerir."
                     android:textColor="#CBD5E1"
                     android:textSize="12sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Ready Profiles & Timing Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="#141923"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="#4A3B1C"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hazır Profiller &amp; Zamanlama"
+                    android:textColor="#E5C158"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Makro Ön Ayar Profili"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp" />
+
+                <Spinner
+                    android:id="@+id/spMacroProfile"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:backgroundTint="#E5C158" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swRandomJitter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:checked="true"
+                    android:text="Rastgele Gecikme Sapması (Doğal Zamanlama)"
+                    android:textColor="#F1F5F9" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Sapma Aralığı (ms) / Oturum Süresi (dk, 0 = Sınırsız)"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etJitterMs"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#0E121A"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="140"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etSessionLimitMin"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="#0E121A"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="0"
+                        android:textColor="#F8FAFC" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Walk & Region Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -98,6 +190,14 @@
                     android:layout_height="wrap_content"
                     android:checked="true"
                     android:text="Daire Yürüme Modu (Tüm Bölgelerde)"
+                    android:textColor="#F1F5F9" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swLootDuringWalk"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Yürüyüş Modundayken Düşen Eşyaları Topla"
                     android:textColor="#F1F5F9" />
 
                 <TextView
@@ -170,6 +270,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Mob & OCR Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -294,6 +395,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Combat, Ulti, Loot, Revive, HP & Pot Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -312,7 +414,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Saldırı, Ulti, Giriş &amp; Can / Pot"
+                    android:text="Saldırı, Ulti, Toplama, Dirilme &amp; Can/Pot"
                     android:textColor="#FBBF24"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -463,7 +565,7 @@
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="760"
+                        android:text="805"
                         android:textColor="#F8FAFC" />
 
                     <EditText
@@ -476,7 +578,7 @@
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="560"
+                        android:text="570"
                         android:textColor="#F8FAFC" />
 
                     <EditText
@@ -488,7 +590,137 @@
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="2200"
+                        android:text="4000"
+                        android:textColor="#F8FAFC" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swLootEnabled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:checked="true"
+                    android:text="Oto Toplama (Loot) Butonuna Bas"
+                    android:textColor="#F1F5F9" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swDetectLootButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Toplama Tuşunu Ekranda Algıla (Renk + OCR)"
+                    android:textColor="#F1F5F9" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Toplama Butonu X / Y / Aralık (ms)"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etLootX"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#0E121A"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="860"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etLootY"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#0E121A"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="690"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etLootInterval"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="#0E121A"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="1400"
+                        android:textColor="#F8FAFC" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swAutoReviveEnabled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:checked="false"
+                    android:text="Periyodik Dirilme / Yeniden Doğma Tıkla"
+                    android:textColor="#F1F5F9" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Dirilme Butonu X / Y / Aralık (sn)"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etReviveX"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#0E121A"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="500"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etReviveY"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#0E121A"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="740"
+                        android:textColor="#F8FAFC" />
+
+                    <EditText
+                        android:id="@+id/etReviveIntervalSec"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="#0E121A"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:padding="10dp"
+                        android:text="25"
                         android:textColor="#F8FAFC" />
                 </LinearLayout>
 
@@ -569,7 +801,7 @@
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="438"
+                        android:text="340"
                         android:textColor="#F8FAFC" />
 
                     <EditText
@@ -582,7 +814,7 @@
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="562"
+                        android:text="655"
                         android:textColor="#F8FAFC" />
 
                     <EditText
@@ -595,7 +827,7 @@
                         android:gravity="center"
                         android:inputType="number"
                         android:padding="10dp"
-                        android:text="682"
+                        android:text="575"
                         android:textColor="#F8FAFC" />
 
                     <EditText
@@ -619,9 +851,30 @@
                     android:checked="true"
                     android:text="Can Okunamazsa Süreli Oto Pot Bas"
                     android:textColor="#F1F5F9" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Can Renk Modu (0: Kırmızı Bar, 1: Tüm Dolu Renkler, 2: Kırmızı+Sarı/Turuncu)"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/etHpColorMode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="#0E121A"
+                    android:gravity="center"
+                    android:inputType="number"
+                    android:padding="10dp"
+                    android:text="1"
+                    android:textColor="#F8FAFC" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Permissions & Launch Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
