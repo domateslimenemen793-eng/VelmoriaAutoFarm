@@ -112,6 +112,7 @@ data class FarmConfig(
     val hpBarEndX: Float = 655f,
     val hpBarY: Float = 575f,
     val hpThresholdPct: Int = 65,
+    val hpColorMode: Int = 1,
     val autoPotFallback: Boolean = true
 )
 
@@ -176,7 +177,6 @@ class AutoTapService : AccessibilityService() {
             }
             val width = metrics.widthPixels.toFloat()
             val height = metrics.heightPixels.toFloat()
-            val cfg = config
 
             val rawHpPct = estimateHpPercentage(cfg)
             val hpPct = updateSmoothedHp(rawHpPct)
@@ -200,11 +200,12 @@ class AutoTapService : AccessibilityService() {
             }
 
             // 0. Ulti / Yetenek butonu (süre dolduğunda bekleme/hedef engeline takılmadan bas)
-            if (cfg.ultiEnabled && (now - lastUltiMs >= jitteredInterval(cfg.ultiIntervalMs, cfg))) {
+            if (cfg.ultiEnabled && now >= busyUntilMs && (now - lastUltiMs >= jitteredInterval(cfg.ultiIntervalMs, cfg))) {
                 val ux = (cfg.ultiX / 1000f) * width
                 val uy = (cfg.ultiY / 1000f) * height
                 val dispatched = tap(ux, uy)
                 lastUltiMs = now
+                busyUntilMs = now + 110L
                 if (dispatched) {
                     ultiCount++
                     statusNote = "$hpLabel · Ulti #$ultiCount"
@@ -402,7 +403,8 @@ class AutoTapService : AccessibilityService() {
 
     private fun updateSmoothedHp(rawHpPct: Int?): Int? {
         if (rawHpPct == null) {
-            return if (hpHistory.isNotEmpty()) hpHistory.average().roundToInt() else null
+            hpHistory.clear()
+            return null
         }
         if (hpHistory.size >= 3) {
             hpHistory.removeFirst()
@@ -476,7 +478,8 @@ class AutoTapService : AccessibilityService() {
             }
         }
 
-        if (validSamples < 3) return null
+        // Hiç dolu nokta yoksa can barı görünmüyor demektir (%0 sayma)
+        if (validSamples < 3 || activeSamples == 0) return null
         return ((activeSamples.toFloat() / validSamples.toFloat()) * 100f).roundToInt().coerceIn(0, 100)
     }
 
